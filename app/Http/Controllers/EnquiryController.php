@@ -34,9 +34,7 @@ class EnquiryController extends Controller
         $enquiry = new Enquiry([
             'full_name' => $validated['full_name'],
             'mobile' => $validated['mobile'],
-            'email' => $validated['email'] ?? null,
             'course' => $validated['course'],
-            'message' => $validated['message'] ?? null,
             'source' => $validated['source'],
         ]);
 

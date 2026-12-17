@@ -5,7 +5,7 @@
 @section('content')
     <section class="kts-page-hero">
         <div class="kts-container">
-            <h1>About KtsTechAi</h1>
+            <h1>About</h1>
             <p>
                 Empowering learners and businesses with practical training in AI, Data Science, Full Stack Engineering, PHP &amp; Laravel, and scalable digital solutions.
             </p>
@@ -35,12 +35,27 @@
                 </div>
 
                 <div>
-                    <div class="kts-logo-showcase kts-mb-4">
-                        <img src="{{ asset('images/kts-logo.png') }}" alt="KTS Official Brand Logo">
-                        <h3 class="kts-trust-title">KtsTechAi Identity</h3>
-                        <p class="kts-trust-desc">
-                            Innovation, technical mastery, and learner-first mentorship at Greater Noida West.
-                        </p>
+                    <div class="kts-surface-card kts-mb-4">
+                        <span class="kts-tag-pill">Our Learning Pillars</span>
+                        <h3 class="kts-modal-title">Why Learners &amp; Teams Choose Us</h3>
+                        <div class="kts-highlights-grid">
+                            <div class="kts-highlight-item">
+                                <strong>Practical Coding Labs</strong>
+                                <span>80% hands-on implementation with live mentor feedback.</span>
+                            </div>
+                            <div class="kts-highlight-item">
+                                <strong>Capstone Projects</strong>
+                                <span>Build deployable AI, Data Science &amp; web applications.</span>
+                            </div>
+                            <div class="kts-highlight-item">
+                                <strong>Career Readiness</strong>
+                                <span>Resume optimization, GitHub portfolio &amp; mock interviews.</span>
+                            </div>
+                            <div class="kts-highlight-item">
+                                <strong>Flexible Batches</strong>
+                                <span>Weekday and weekend cohorts tailored for students &amp; pros.</span>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="kts-info-card">
@@ -49,7 +64,7 @@
                             KtsTechAi, Shahmal Pahalwan Complex, Near Gaur City, Sector-4, Greater Noida West, Gautam Buddha Nagar, UP-201301
                         </p>
                         <p><strong>Email:</strong> info@ktstechai.com</p>
-                        <p><strong>Phone:</strong> +91 98765 43210</p>
+                        <p><strong>Phone:</strong> +91 70489 93705</p>
                     </div>
                 </div>
             </div>

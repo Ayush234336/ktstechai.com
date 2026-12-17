@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\ContactMessage;
 use App\Models\Enquiry;
 use App\Services\CaptchaService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class WebsiteSecurityAndEnquiryTest extends TestCase
@@ -48,10 +50,26 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $response->assertSee('images/enquiry-side.jpg', false);
         $response->assertSee('Get Training &amp; Career Guidance', false);
         $response->assertSee('Build a Future-Ready Career', false);
+        $response->assertSee('+91 70489 93705', false);
+        $response->assertDontSee('98765 43210', false);
+        $response->assertDontSee('id="modal_email"', false);
+        $response->assertDontSee('kts-course-options', false);
+
+        $aboutResponse = $this->get('/about');
+        $aboutResponse->assertStatus(200);
+        $aboutResponse->assertSee('+91 70489 93705', false);
+        $aboutResponse->assertDontSee('98765 43210', false);
+        $aboutResponse->assertDontSee('kts-logo.png', false);
 
         $contactResponse = $this->get('/contact');
         $contactResponse->assertStatus(200);
         $contactResponse->assertSee('data-auto-enquiry="0"', false);
+        $contactResponse->assertSee('+91 70489 93705', false);
+        $contactResponse->assertDontSee('98765 43210', false);
+        $contactResponse->assertDontSee('kts-logo.png', false);
+        $contactResponse->assertDontSee('kts-course-options', false);
+        $contactResponse->assertSee('id="contact_email"', false);
+        $contactResponse->assertSee('id="contact_message"', false);
     }
 
     public function test_captcha_endpoint_returns_non_cacheable_svg_and_stores_hmac_hash(): void
@@ -77,7 +95,6 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $badResponse = $this->withSession($session->all())->postJson('/enquiries', [
             'full_name' => 'Aarav Sharma',
             'mobile' => '9876543210',
-            'email' => 'aarav@example.com',
             'course' => 'Data Science with AI',
             'source' => 'popup_modal',
             'captcha' => 'ZZZZZ',
@@ -92,7 +109,6 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $replayOldCode = $this->postJson('/enquiries', [
             'full_name' => 'Aarav Sharma',
             'mobile' => '9876543210',
-            'email' => 'aarav@example.com',
             'course' => 'Data Science with AI',
             'source' => 'popup_modal',
             'captcha' => $code,
@@ -105,7 +121,6 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $okResponse = $this->withSession($session->all())->postJson('/enquiries', [
             'full_name' => 'Aarav Sharma',
             'mobile' => '98765 43210',
-            'email' => 'aarav@example.com',
             'course' => '<b>PHP & Laravel Development</b>',
             'source' => 'popup_modal',
             'status' => 'hacked_status',
@@ -116,6 +131,7 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
 
         $okResponse->assertStatus(201)->assertJsonPath('ok', true);
 
+        $this->assertFalse(Schema::hasColumn('enquiries', 'email'));
         $saved = Enquiry::query()->firstOrFail();
         $this->assertSame('Aarav Sharma', $saved->full_name);
         $this->assertSame('9876543210', $saved->mobile);
@@ -174,5 +190,32 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
             'captcha' => 'AAAAA',
         ]);
         $throttled->assertStatus(429);
+    }
+
+    public function test_contact_page_saves_email_and_message_to_contact_messages_table(): void
+    {
+        $captchaService = app(CaptchaService::class);
+        $session = $this->app['session']->driver();
+        $code = $captchaService->generate($session);
+
+        $response = $this->withSession($session->all())->post('/contact', [
+            'full_name' => 'Priya Verma',
+            'mobile' => '9876543210',
+            'email' => 'priya@example.com',
+            'course' => 'Data Science with AI',
+            'message' => '<script>alert(1)</script>Need weekend batch details.',
+            'captcha' => $code,
+            'website' => '',
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('contact_success');
+
+        $this->assertTrue(Schema::hasColumn('contact_messages', 'email'));
+        $saved = ContactMessage::query()->firstOrFail();
+        $this->assertSame('Priya Verma', $saved->full_name);
+        $this->assertSame('9876543210', $saved->mobile);
+        $this->assertSame('priya@example.com', $saved->email);
+        $this->assertSame('alert(1)Need weekend batch details.', $saved->message);
     }
 }

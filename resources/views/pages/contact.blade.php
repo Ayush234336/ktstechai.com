@@ -5,7 +5,7 @@
 @section('content')
     <section class="kts-page-hero">
         <div class="kts-container">
-            <h1>Contact KtsTechAi</h1>
+            <h1>Contact</h1>
             <p>
                 Reach out for program admissions, batch schedules, corporate training, or custom software consulting.
             </p>
@@ -20,15 +20,14 @@
                     <h2 class="kts-modal-title">Get Training &amp; Career Guidance</h2>
                     <p class="kts-modal-sub">Fill in your details and our team will get back to you shortly.</p>
 
-                    @if (session('enquiry_success'))
+                    @if (session('contact_success'))
                         <div class="kts-form-alert kts-form-alert-success is-visible" role="status">
-                            {{ session('enquiry_success') }}
+                            {{ session('contact_success') }}
                         </div>
                     @endif
 
-                    <form method="POST" action="{{ route('enquiries.store') }}" class="kts-enquiry-form" novalidate>
+                    <form method="POST" action="{{ route('contact.store') }}" class="kts-enquiry-form" novalidate>
                         @csrf
-                        <input type="hidden" name="source" value="contact_page">
                         <div class="hp-field" aria-hidden="true">
                             <label for="contact_website">Website</label>
                             <input type="text" id="contact_website" name="website" value="" tabindex="-1" autocomplete="off">
@@ -53,7 +52,7 @@
                                 <span class="kts-input-icon" aria-hidden="true">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
                                 </span>
-                                <input type="tel" id="contact_mobile" name="mobile" value="{{ old('mobile') }}" class="kts-input @error('mobile') is-invalid @enderror" placeholder="Enter 10-digit mobile number (e.g. 9876543210)" maxlength="10" inputmode="numeric" required>
+                                <input type="tel" id="contact_mobile" name="mobile" value="{{ old('mobile') }}" class="kts-input @error('mobile') is-invalid @enderror" placeholder="Enter 10-digit mobile number (e.g. 7048993705)" maxlength="10" inputmode="numeric" required>
                             </div>
                             @error('mobile')
                                 <span class="kts-field-error">{{ $message }}</span>
@@ -79,7 +78,7 @@
                                 <span class="kts-input-icon" aria-hidden="true">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
                                 </span>
-                                <input type="text" id="contact_course" name="course" list="kts-course-options" value="{{ old('course') }}" class="kts-input @error('course') is-invalid @enderror" placeholder="Enter the program or course you are interested in" maxlength="150" required>
+                                <input type="text" id="contact_course" name="course" value="{{ old('course') }}" class="kts-input @error('course') is-invalid @enderror" placeholder="Enter the program or course you are interested in" maxlength="150" required>
                             </div>
                             @error('course')
                                 <span class="kts-field-error">{{ $message }}</span>
@@ -132,7 +131,7 @@
                         </p>
                         <p>
                             <strong>Phone:</strong><br>
-                            +91 98765 43210
+                            +91 70489 93705
                         </p>
                         <p>
                             <strong>Website:</strong><br>
@@ -140,12 +139,17 @@
                         </p>
                     </div>
 
-                    <div class="kts-logo-showcase" >
-                        <img src="{{ asset('images/kts-logo.png') }}" alt="KtsTechAi Logo">
-                         <!-- <div><iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3553.789222359398!2d83.77658277402418!3d27.036825554748365!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3994092b8bad2ba1%3A0x2e20bee9f00e331b!2sRauniyar%20bhawan!5e0!3m2!1sen!2sin!4v1797264498663!5m2!1sen!2sin" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div> -->
-                        <p class="kts-trust-desc">
-                            Counseling hours: Monday to Saturday, 10:00 AM &ndash; 7:00 PM IST.
+                    <div class="kts-surface-card">
+                        <span class="kts-tag-pill">Admissions &amp; Support</span>
+                        <h3 class="kts-modal-title">Counseling &amp; Batch Schedule</h3>
+                        <p class="kts-text-muted">
+                            Our academic counselors help you pick the right track across AI, Data Science, Full Stack Development, PHP &amp; Laravel, and Software Testing.
                         </p>
+                        <ul class="kts-check-list">
+                            <li><span>&#10004;</span><span><strong>Counseling Hours:</strong> Monday to Saturday, 10:00 AM &ndash; 7:00 PM IST</span></li>
+                            <li><span>&#10004;</span><span><strong>Training Modes:</strong> Classroom sessions at Greater Noida West &amp; Live Online</span></li>
+                            <li><span>&#10004;</span><span><strong>Response Time:</strong> Within 24 hours on phone or email</span></li>
+                        </ul>
                     </div>
                 </div>
             </div>

@@ -178,16 +178,16 @@ button, input, textarea, select {
 .kts-btn-enquire {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     background: linear-gradient(135deg, #FDE047 0%, #FACC15 55%, #F59E0B 100%);
     color: #041B3E;
     font-weight: 800;
-    font-size: 0.95rem;
-    padding: 11px 22px;
-    border-radius: 14px;
+    font-size: 0.84rem;
+    padding: 8px 16px;
+    border-radius: 10px;
     border: none;
     cursor: pointer;
-    box-shadow: 0 6px 18px rgba(250, 204, 21, 0.28);
+    box-shadow: 0 5px 14px rgba(250, 204, 21, 0.26);
     transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
     white-space: nowrap;
 }
@@ -226,7 +226,7 @@ button, input, textarea, select {
     background-position: right center;
     background-repeat: no-repeat;
     color: #FFFFFF;
-    padding: 78px 0 124px;
+    padding: 66px 0 110px;
     overflow: hidden;
 }
 
@@ -246,19 +246,19 @@ button, input, textarea, select {
 .kts-hero-inner {
     position: relative;
     z-index: 2;
-    max-width: 650px;
+    max-width: 620px;
 }
 
 .kts-hero-welcome {
-    font-size: 1.5rem;
+    font-size: 1.18rem;
     font-weight: 700;
-    margin: 0 0 12px;
+    margin: 0 0 8px;
     color: #F8FAFC;
     letter-spacing: -0.01em;
 }
 
 .kts-hero-welcome .brand-word-hero {
-    font-size: 1.85rem;
+    font-size: 1.42rem;
     font-weight: 800;
     letter-spacing: -0.025em;
 }
@@ -273,10 +273,10 @@ button, input, textarea, select {
 }
 
 .kts-hero-title {
-    margin: 0 0 18px;
-    font-size: clamp(2rem, 4vw, 2.95rem);
+    margin: 0 0 14px;
+    font-size: clamp(1.65rem, 2.75vw, 2.3rem);
     font-weight: 800;
-    line-height: 1.18;
+    line-height: 1.2;
     letter-spacing: -0.025em;
     color: #FFFFFF;
 }
@@ -287,7 +287,7 @@ button, input, textarea, select {
 
 .kts-hero-subtitle {
     margin: 0;
-    font-size: 1rem;
+    font-size: 0.9rem;
     font-weight: 500;
     color: #DBEAFE;
     letter-spacing: 0.005em;
@@ -996,13 +996,13 @@ button, input, textarea, select {
 .kts-modal-dialog {
     position: relative;
     width: 100%;
-    max-width: 970px;
+    max-width: 820px;
     background: #FFFFFF;
-    border-radius: 20px;
+    border-radius: 18px;
     box-shadow: var(--kts-shadow-lg);
     overflow: hidden;
     display: grid;
-    grid-template-columns: 1fr 1.03fr;
+    grid-template-columns: 1fr 0.96fr;
     margin: auto;
     animation: ktsScaleUp 0.24s ease-out;
 }
@@ -1038,23 +1038,29 @@ button, input, textarea, select {
 
 .kts-modal-left {
     position: relative;
-    padding: 58px 30px 28px;
+    padding: 16px 24px 20px;
     border-right: 1px solid #F1F5F9;
 }
 
+.kts-modal-top-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: -16px 0 12px -24px;
+}
+
 .kts-modal-ribbon {
-    position: absolute;
-    top: 0;
-    left: 0;
     background: linear-gradient(135deg, #021433 0%, #05265B 100%);
-    padding: 10px 42px 12px 24px;
-    border-bottom-right-radius: 34px;
-    border-bottom: 4px solid #FACC15;
-    border-right: 4px solid #FACC15;
+    padding: 8px 28px 10px 20px;
+    border-bottom-right-radius: 28px;
+    border-bottom: 3.5px solid #FACC15;
+    border-right: 3.5px solid #FACC15;
+    flex-shrink: 0;
 }
 
 .kts-modal-ribbon-wordmark {
-    font-size: 1.45rem;
+    font-size: 1.28rem;
     font-weight: 800;
     letter-spacing: -0.025em;
     line-height: 1;
@@ -1073,9 +1079,13 @@ button, input, textarea, select {
     font-weight: 800;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    padding: 5px 12px;
+    padding: 6px 13px;
     border-radius: 999px;
     margin-bottom: 10px;
+}
+
+.kts-modal-top-bar .kts-enquiry-badge {
+    margin-bottom: 0;
 }
 
 .kts-modal-title {
@@ -1269,9 +1279,69 @@ button, input, textarea, select {
     transform: none;
 }
 
+.kts-modal-left .kts-modal-title {
+    font-size: 1.28rem;
+}
+
+.kts-modal-left .kts-modal-sub {
+    margin-bottom: 12px;
+    font-size: 0.84rem;
+}
+
+.kts-modal-left .kts-form-group {
+    margin-bottom: 10px;
+}
+
+.kts-modal-left .kts-form-label {
+    font-size: 0.8rem;
+    margin-bottom: 4px;
+}
+
+.kts-modal-left .kts-input {
+    padding: 8px 11px 8px 34px;
+    font-size: 0.85rem;
+}
+
+.kts-modal-left .kts-input.kts-input-noicon {
+    padding-left: 10px;
+}
+
+.kts-modal-left .kts-captcha-row {
+    gap: 6px;
+}
+
+.kts-modal-left .kts-captcha-label {
+    font-size: 0.8rem;
+}
+
+.kts-modal-left .kts-captcha-img {
+    height: 35px;
+    width: 106px;
+}
+
+.kts-modal-left .kts-captcha-refresh {
+    width: 30px;
+    height: 30px;
+}
+
+.kts-modal-left .kts-captcha-input {
+    min-width: 132px;
+    padding: 8px 9px;
+}
+
+.kts-modal-left .kts-captcha-input::placeholder {
+    font-size: 0.77rem;
+}
+
+.kts-modal-left .kts-btn-submit {
+    padding: 10px 16px;
+    font-size: 0.92rem;
+    margin-top: 4px;
+}
+
 .kts-modal-right {
     background: #FFFFFF;
-    padding: 28px 26px 24px;
+    padding: 20px 22px 18px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1281,11 +1351,11 @@ button, input, textarea, select {
 
 .kts-modal-side-card {
     width: 100%;
-    border-radius: 16px;
+    border-radius: 14px;
     overflow: hidden;
-    box-shadow: 0 12px 30px rgba(3, 26, 62, 0.12);
+    box-shadow: 0 10px 24px rgba(3, 26, 62, 0.11);
     border: 1px solid #E2E8F0;
-    margin-bottom: 18px;
+    margin-bottom: 12px;
 }
 
 .kts-modal-side-card img {
@@ -1296,11 +1366,11 @@ button, input, textarea, select {
 
 .kts-modal-right-caption {
     margin: 0;
-    font-size: 1rem;
-    line-height: 1.45;
+    font-size: 0.88rem;
+    line-height: 1.42;
     color: #0F172A;
     font-weight: 600;
-    max-width: 390px;
+    max-width: 330px;
 }
 
 .kts-modal-right-caption strong {
@@ -1372,21 +1442,39 @@ button, input, textarea, select {
     box-shadow: 0 0 0 3px rgba(10, 58, 130, 0.12);
 }
 
-.kts-logo-showcase {
-    background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 100%);
-    border: 1px solid #DBEAFE;
-    border-radius: 16px;
-    padding: 28px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
+.kts-highlights-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
     gap: 14px;
+    margin-top: 16px;
 }
 
-.kts-logo-showcase img {
-    max-height: 92px;
-    width: auto;
+.kts-highlight-item {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.kts-highlight-item strong {
+    color: #031A3E;
+    font-size: 0.94rem;
+    font-weight: 800;
+}
+
+.kts-highlight-item span {
+    color: #475569;
+    font-size: 0.84rem;
+    line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+    .kts-highlights-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 .kts-info-card {
@@ -1568,8 +1656,8 @@ button, input, textarea, select {
         font-size: 1.55rem;
     }
     .kts-header-actions .kts-btn-enquire {
-        padding: 9px 14px;
-        font-size: 0.85rem;
+        padding: 7px 12px;
+        font-size: 0.78rem;
     }
     .kts-section-heading::before,
     .kts-section-heading::after {
@@ -1595,8 +1683,8 @@ button, input, textarea, select {
         height: 38px;
     }
     .kts-header-actions .kts-btn-enquire {
-        padding: 7px 11px;
-        font-size: 0.78rem;
+        padding: 6px 10px;
+        font-size: 0.74rem;
         gap: 4px;
     }
 }

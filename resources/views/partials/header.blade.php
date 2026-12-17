@@ -17,7 +17,7 @@
         <div class="kts-header-actions">
             <button type="button" class="kts-btn-enquire" data-open-enquiry>
                 <span>Enquire Now</span>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
                 </svg>
             </button>

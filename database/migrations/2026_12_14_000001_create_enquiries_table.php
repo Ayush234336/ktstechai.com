@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('full_name', 100);
             $table->string('mobile', 15);
-            $table->string('email', 150)->nullable();
+            // $table->string('email', 150)->nullable();
             $table->string('course', 150);
             // $table->text('message')->nullable();
             $table->string('source', 40)->default('popup_modal');

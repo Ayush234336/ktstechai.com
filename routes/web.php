@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CaptchaController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
@@ -22,3 +23,7 @@ Route::get('/captcha/image', [CaptchaController::class, 'image'])
 Route::post('/enquiries', [EnquiryController::class, 'store'])
     ->middleware('throttle:enquiry')
     ->name('enquiries.store');
+
+Route::post('/contact', [ContactController::class, 'store'])
+    ->middleware('throttle:enquiry')
+    ->name('contact.store');

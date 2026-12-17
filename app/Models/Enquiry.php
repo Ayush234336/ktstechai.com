@@ -14,7 +14,6 @@ class Enquiry extends Model
     protected $fillable = [
         'full_name',
         'mobile',
-        'email',
         'course',
         'source',
     ];

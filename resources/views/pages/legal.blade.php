@@ -34,7 +34,7 @@
                 @else
                     <h2>Informational &amp; Career Outcome Disclaimer</h2>
                     <p>All training programs at KtsTechAi are designed to strengthen practical engineering, AI, data science, and testing skills. Career progression and job placement outcomes depend on individual learner effort, project execution, and employer hiring criteria.</p>
-                    <p>For official curriculum verification or enterprise engagements, contact us directly at <a href="mailto:info@ktstechai.com" class="kts-inline-link">info@ktstechai.com</a> or call +91 98765 43210.</p>
+                    <p>For official curriculum verification or enterprise engagements, contact us directly at <a href="mailto:info@ktstechai.com" class="kts-inline-link">info@ktstechai.com</a> or call +91 70489 93705.</p>
                 @endif
             </article>
         </div>
