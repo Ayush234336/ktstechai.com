@@ -5,13 +5,10 @@
 @section('content')
     <section class="kts-page-hero">
         <div class="kts-container">
-            <h1>Contact</h1>
-            <p>
-                Reach out for program admissions, batch schedules, corporate training, or custom software consulting.
-            </p>
+            <h1>Reach Out</h1>
+            <p>Reach out for program admissions, batch schedules, corporate training, or custom software consulting.</p>
         </div>
     </section>
-
     <section class="kts-section">
         <div class="kts-container">
             <div class="kts-contact-layout">
@@ -19,20 +16,17 @@
                     <span class="kts-enquiry-badge">Send Us a Message</span>
                     <h2 class="kts-modal-title">Get Training &amp; Career Guidance</h2>
                     <p class="kts-modal-sub">Fill in your details and our team will get back to you shortly.</p>
-
                     @if (session('contact_success'))
                         <div class="kts-form-alert kts-form-alert-success is-visible" role="status">
                             {{ session('contact_success') }}
                         </div>
                     @endif
-
                     <form method="POST" action="{{ route('contact.store') }}" class="kts-enquiry-form" novalidate>
                         @csrf
                         <div class="hp-field" aria-hidden="true">
                             <label for="contact_website">Website</label>
                             <input type="text" id="contact_website" name="website" value="" tabindex="-1" autocomplete="off">
                         </div>
-
                         <div class="kts-form-group">
                             <label for="contact_full_name" class="kts-form-label">Full Name <span class="kts-required-star">*</span></label>
                             <div class="kts-input-wrap">
@@ -45,7 +39,6 @@
                                 <span class="kts-field-error">{{ $message }}</span>
                             @enderror
                         </div>
-
                         <div class="kts-form-group">
                             <label for="contact_mobile" class="kts-form-label">Mobile Number <span class="kts-required-star">*</span></label>
                             <div class="kts-input-wrap">
@@ -58,7 +51,6 @@
                                 <span class="kts-field-error">{{ $message }}</span>
                             @enderror
                         </div>
-
                         <div class="kts-form-group">
                             <label for="contact_email" class="kts-form-label">Email Address</label>
                             <div class="kts-input-wrap">
@@ -71,7 +63,6 @@
                                 <span class="kts-field-error">{{ $message }}</span>
                             @enderror
                         </div>
-
                         <div class="kts-form-group">
                             <label for="contact_course" class="kts-form-label">Program / Course of Interest <span class="kts-required-star">*</span></label>
                             <div class="kts-input-wrap">
@@ -84,7 +75,6 @@
                                 <span class="kts-field-error">{{ $message }}</span>
                             @enderror
                         </div>
-
                         <div class="kts-form-group">
                             <label for="contact_message" class="kts-form-label">Message (Optional)</label>
                             <textarea id="contact_message" name="message" class="kts-textarea @error('message') is-invalid @enderror" placeholder="Tell us about your learning goals or project requirements" maxlength="1000">{{ old('message') }}</textarea>
@@ -92,7 +82,6 @@
                                 <span class="kts-field-error">{{ $message }}</span>
                             @enderror
                         </div>
-
                         <div class="kts-form-group">
                             <div class="kts-captcha-row">
                                 <label for="contact_captcha" class="kts-captcha-label">Captcha <span class="kts-required-star">*</span></label>

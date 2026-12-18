@@ -1,0 +1,60 @@
+
+name: Deploy Laravel Website
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ktstechai-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to BigRock Hosting
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          port: ${{ secrets.SSH_PORT }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_PASSPHRASE }}
+          fingerprint: ${{ secrets.SSH_FINGERPRINT }}
+          command_timeout: 10m
+          script_stop: true
+          script: |
+            set -e
+
+            PROJECT="/home2/a17903d5/ktstechai.com/ktstechai.com"
+            WEBROOT="/home2/a17903d5/public_html"
+
+            cd "$PROJECT"
+
+            echo "Pulling latest code..."
+            git pull --ff-only origin main
+
+            echo "Installing Composer dependencies..."
+            /usr/local/bin/php /home2/a17903d5/composer.phar install --no-dev --prefer-dist --optimize-autoloader
+
+            echo "Updating Laravel caches..."
+            /usr/local/bin/php artisan optimize:clear
+            /usr/local/bin/php artisan config:cache
+            /usr/local/bin/php artisan view:cache
+
+            echo "Updating public assets..."
+            /bin/rsync -a \
+              --exclude='/index.php' \
+              --exclude='/.htaccess' \
+              --exclude='/.well-known/' \
+              --exclude='/storage/' \
+              public/ "$WEBROOT/"
+
+            echo "Deployment completed successfully!"
