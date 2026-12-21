@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
 </head>
 <body
-    data-auto-enquiry="{{ request()->routeIs(['contact', 'career.registration', 'campus.six-months']) ? '0' : '1' }}"
+    data-auto-enquiry="{{ request()->routeIs(['contact', 'career.registration', 'career.registration.view', 'campus.six-months']) ? '0' : '1' }}"
     data-enquiry-delay="3000"
     data-captcha-url="{{ route('captcha.image') }}"
 >

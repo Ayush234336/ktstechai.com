@@ -26,11 +26,20 @@ Route::post('/campus-training/proposal', [CampusTrainingController::class, 'stor
     ->middleware('throttle:enquiry')
     ->name('campus.proposal.store');
 
-// Career Transformation Program -> Student Registration Form
+// Career Transformation Program -> Student Registration Form & Signed Records
 Route::get('/career-transformation', [StudentRegistrationController::class, 'create'])->name('career.registration');
 Route::post('/career-transformation', [StudentRegistrationController::class, 'store'])
     ->middleware('throttle:enquiry')
     ->name('career.registration.store');
+Route::get('/career-transformation/record/{registration}/view', [StudentRegistrationController::class, 'show'])
+    ->middleware('signed')
+    ->name('career.registration.view');
+Route::get('/career-transformation/record/{registration}/download', [StudentRegistrationController::class, 'downloadPdf'])
+    ->middleware('signed')
+    ->name('career.registration.pdf');
+Route::get('/career-transformation/record/{registration}/photo', [StudentRegistrationController::class, 'photo'])
+    ->middleware('signed')
+    ->name('career.registration.photo');
 
 // Legal Pages
 Route::get('/privacy-policy', [PageController::class, 'privacy'])->name('privacy');

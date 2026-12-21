@@ -250,6 +250,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // Print trigger for Student Registration Record view
+    document.querySelectorAll('[data-print-record]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            window.print();
+        });
+    });
+
     // Auto-uppercase captcha input
     document.querySelectorAll('input[name="captcha"]').forEach((input) => {
         input.addEventListener('input', () => {

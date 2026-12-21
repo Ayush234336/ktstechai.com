@@ -6,11 +6,16 @@ use App\Http\Requests\StoreStudentRegistrationRequest;
 use App\Models\StudentRegistration;
 use App\Services\CaptchaService;
 use App\Services\PhpMailerService;
+use App\Services\RegistrationPdfService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class StudentRegistrationController extends Controller
 {
@@ -96,7 +101,10 @@ class StudentRegistrationController extends Controller
         $registration->user_agent = mb_substr((string) $request->userAgent(), 0, 255);
         $registration->save();
 
-        $mailer->sendRegistrationNotification($registration);
+        $viewUrl = URL::signedRoute('career.registration.view', ['registration' => $registration->id]);
+        $downloadUrl = URL::signedRoute('career.registration.pdf', ['registration' => $registration->id]);
+
+        $mailer->sendRegistrationNotification($registration, $viewUrl, $downloadUrl);
 
         Log::info('KtsTechAi student registration submitted', [
             'registration_id' => $registration->id,
@@ -105,7 +113,64 @@ class StudentRegistrationController extends Controller
 
         return back()->with(
             'registration_success',
-            'Congratulations, '.$registration->full_name.'! Your Career Transformation registration (#'.$registration->id.') has been submitted successfully.'
+            'Congratulations, '.$registration->full_name.'! Your Career Transformation registration has been submitted successfully.'
         );
+    }
+
+    /**
+     * Render the formatted student registration record page (signed route protected).
+     */
+    public function show(
+        StudentRegistration $registration,
+        RegistrationPdfService $pdfService,
+    ): View {
+        $record = $pdfService->buildRecordData($registration);
+        $downloadUrl = URL::signedRoute('career.registration.pdf', ['registration' => $registration->id]);
+        $photoUrl = $record['has_photo']
+            ? URL::signedRoute('career.registration.photo', ['registration' => $registration->id])
+            : null;
+
+        return view('pages.registration-record', [
+            'registration' => $registration,
+            'record' => $record,
+            'downloadUrl' => $downloadUrl,
+            'photoUrl' => $photoUrl,
+        ]);
+    }
+
+    /**
+     * Stream the student registration record as an A4 PDF download (signed route protected).
+     */
+    public function downloadPdf(
+        StudentRegistration $registration,
+        RegistrationPdfService $pdfService,
+    ): Response {
+        $pdfBytes = $pdfService->renderPdf($registration);
+        $filename = $pdfService->buildFilename($registration);
+
+        return response($pdfBytes, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+            'Content-Length' => (string) strlen($pdfBytes),
+            'Cache-Control' => 'no-store, private',
+        ]);
+    }
+
+    /**
+     * Stream the student's uploaded private photo safely for signed View pages.
+     */
+    public function photo(StudentRegistration $registration): BinaryFileResponse
+    {
+        if (
+            $registration->photo_path === null
+            || $registration->photo_path === ''
+            || ! Storage::disk('local')->exists($registration->photo_path)
+        ) {
+            abort(404);
+        }
+
+        return response()->file(Storage::disk('local')->path($registration->photo_path), [
+            'Cache-Control' => 'no-store, private',
+        ]);
     }
 }

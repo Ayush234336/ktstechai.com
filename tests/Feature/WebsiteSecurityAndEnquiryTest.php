@@ -12,6 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Mockery;
 use Tests\TestCase;
 
@@ -324,6 +325,20 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
 
         $okResponse->assertRedirect();
         $okResponse->assertSessionHas('registration_success');
+        $okResponse->assertSessionMissing('registration_view_url');
+        $okResponse->assertSessionMissing('registration_pdf_url');
+
+        // Success confirmation must NOT show internal ID (#1, #2, etc.) and must NOT render View/Download buttons on the website page
+        $flashMessage = (string) $this->app['session']->get('registration_success');
+        $this->assertStringNotContainsString('#', $flashMessage);
+        $this->assertSame(
+            'Congratulations, Ananya Gupta! Your Career Transformation registration has been submitted successfully.',
+            $flashMessage
+        );
+        $this->get('/career-transformation')
+            ->assertStatus(200)
+            ->assertDontSee('kts-btn-view-doc', false)
+            ->assertDontSee('kts-btn-download-doc', false);
 
         $saved = StudentRegistration::query()->firstOrFail();
         $this->assertSame('Ananya Gupta', $saved->full_name);
@@ -345,6 +360,31 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $this->assertNotNull($saved->photo_path);
         $this->assertStringStartsWith('student-photos/', $saved->photo_path);
         Storage::disk('local')->assertExists($saved->photo_path);
+
+        // Unsigned access to private student record/PDF/photo must be blocked (403)
+        $this->get('/career-transformation/record/'.$saved->id.'/view')->assertStatus(403);
+        $this->get('/career-transformation/record/'.$saved->id.'/download')->assertStatus(403);
+        $this->get('/career-transformation/record/'.$saved->id.'/photo')->assertStatus(403);
+
+        // Signed View and Download links (used in email buttons) must render complete details & PDF
+        $viewUrl = URL::signedRoute('career.registration.view', ['registration' => $saved->id]);
+        $pdfUrl = URL::signedRoute('career.registration.pdf', ['registration' => $saved->id]);
+
+        $viewRes = $this->get($viewUrl);
+        $viewRes->assertStatus(200);
+        $viewRes->assertSee('STUDENT REGISTRATION DETAILS', false);
+        $viewRes->assertSee('Ananya Gupta', false);
+        $viewRes->assertSee('6. Reference Information', false);
+        $viewRes->assertSee('273001', false);
+
+        $pdfRes = $this->get($pdfUrl);
+        $pdfRes->assertStatus(200);
+        $pdfRes->assertHeader('Content-Type', 'application/pdf');
+        $pdfBytes = (string) $pdfRes->getContent();
+        $this->assertStringStartsWith('%PDF-1.4', $pdfBytes);
+        $this->assertStringContainsString('STUDENT REGISTRATION DETAILS', $pdfBytes);
+        $this->assertStringContainsString('Ananya Gupta', $pdfBytes);
+        $this->assertStringContainsString('%%EOF', $pdfBytes);
     }
 
     public function test_campus_six_month_proposal_saves_record(): void
@@ -406,6 +446,66 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $this->assertEmpty($mailer->getReplyToAddresses());
         $this->assertStringNotContainsString("\nBcc:", $mime);
         $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $mailer->Body);
+    }
+
+    public function test_registration_email_uses_custom_subject_body_buttons_and_pdf_attachment(): void
+    {
+        config([
+            'mail.from.address' => 'info@ktstechai.com',
+            'mail.from.name' => 'KtsTechAi',
+            'mail.to.address' => 'owner@ktstechai.com',
+            'mail.to.name' => 'KtsTechAi Admin',
+        ]);
+
+        $reg = new StudentRegistration([
+            'course' => 'AI-Powered Software Testing',
+            'full_name' => 'Riya Sharma',
+            'mobile' => '9000012345',
+            'email' => 'riya.sharma@example.com',
+            'graduation_qualification' => 'B.Tech - Computer Science',
+            'graduation_passout_year' => '2025',
+            'father_name' => 'Anil Sharma',
+            'guardian_mobile' => '9000054321',
+            'guardian_relationship' => 'Father',
+            'current_street_address' => 'Flat 204, Knowledge Park Road',
+            'current_city' => 'Greater Noida West',
+            'current_state' => 'Uttar Pradesh',
+            'current_country' => 'India',
+            'current_pin_code' => '201306',
+            'permanent_street_address' => 'House 18, Sector 12',
+            'permanent_city' => 'Ghaziabad',
+            'permanent_state' => 'Uttar Pradesh',
+            'permanent_country' => 'India',
+            'permanent_pin_code' => '201010',
+            'heard_about' => 'LinkedIn, Friend',
+            'reference_contact' => 'demo.reference@example.com',
+            'declaration_accepted' => true,
+        ]);
+        $reg->id = 42;
+        $reg->created_at = now();
+
+        /** @var PhpMailerService $service */
+        $service = app(PhpMailerService::class);
+        $mailer = $service->buildRegistrationMailer(
+            $reg,
+            'https://ktstechai.com/career-transformation/record/42/view?signature=abc',
+            'https://ktstechai.com/career-transformation/record/42/download?signature=xyz',
+        );
+
+        $this->assertTrue($mailer->preSend());
+        $mime = $mailer->getSentMIMEMessage();
+
+        $this->assertSame('New Student Registration | AI-Powered Software Testing | Riya Sharma', $mailer->Subject);
+        $this->assertStringContainsString('Dear KtsTechAi Team,', $mailer->Body);
+        $this->assertStringContainsString('A new student registration has been successfully submitted through the Career Transformation Program.', $mailer->Body);
+        $this->assertStringContainsString('info@ktstechai.com', $mailer->Body);
+        $normalizedBody = preg_replace('/\s+/', ' ', $mailer->Body) ?? '';
+        $this->assertStringContainsString('> View </a>', $normalizedBody);
+        $this->assertStringContainsString('> Download </a>', $normalizedBody);
+        $this->assertStringContainsString('https://ktstechai.com/career-transformation/record/42/view?signature=abc', $mailer->Body);
+        $this->assertStringContainsString('https://ktstechai.com/career-transformation/record/42/download?signature=xyz', $mailer->Body);
+        $this->assertStringContainsString('application/pdf', $mime);
+        $this->assertStringContainsString('KtsTechAi-Registration-Riya-Sharma.pdf', $mime);
     }
 
     public function test_controllers_invoke_phpmailer_on_all_four_submissions(): void

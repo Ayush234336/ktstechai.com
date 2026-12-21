@@ -12,6 +12,10 @@ use PHPMailer\PHPMailer\PHPMailer;
 
 class PhpMailerService
 {
+    public function __construct(
+        private readonly RegistrationPdfService $registrationPdfService,
+    ) {}
+
     /**
      * Send notification email for a popup modal enquiry submission.
      */
@@ -70,62 +74,93 @@ class PhpMailerService
     }
 
     /**
-     * Send notification email for a Career Transformation Student Registration.
+     * Send notification email with attached PDF and View/Download links for Career Transformation registration.
      */
-    public function sendRegistrationNotification(StudentRegistration $registration): bool
-    {
-        $currentAddr = trim(implode(', ', array_filter([
-            $registration->current_street_address,
-            $registration->current_city,
-            $registration->current_state,
-            $registration->current_country,
-            $registration->current_pin_code ? 'PIN: '.$registration->current_pin_code : null,
-        ])));
-        $permanentAddr = trim(implode(', ', array_filter([
-            $registration->permanent_street_address,
-            $registration->permanent_city,
-            $registration->permanent_state,
-            $registration->permanent_country,
-            $registration->permanent_pin_code ? 'PIN: '.$registration->permanent_pin_code : null,
-        ])));
+    public function sendRegistrationNotification(
+        StudentRegistration $registration,
+        ?string $viewUrl = null,
+        ?string $downloadUrl = null,
+    ): bool {
+        $context = ['type' => 'student_registration', 'record_id' => $registration->id];
+        if (! $this->isSmtpConfigured()) {
+            Log::info('PHPMailer notification skipped (SMTP credentials not yet enabled)', $context);
 
-        $rows = [
-            'Submission Type' => 'Career Transformation - Student Registration',
-            'Registration ID' => '#'.$registration->id,
-            'Program / Course' => $registration->course,
-            'Full Name' => $registration->full_name,
-            'Date of Birth' => $registration->date_of_birth?->format('d M Y') ?? 'Not provided',
-            'Primary Mobile' => $registration->mobile,
-            'WhatsApp Number' => $registration->whatsapp_number ?: 'Not provided',
-            'Secondary Mobile' => $registration->secondary_mobile ?: 'Not provided',
-            'Primary Email' => $registration->email,
-            'Secondary Email' => $registration->secondary_email ?: 'Not provided',
-            'Graduation Qualification' => $registration->graduation_qualification ?: ($registration->qualification ?: 'Not specified'),
-            'Graduation Passout Year' => $registration->graduation_passout_year ?: ($registration->passing_year ?: 'Not specified'),
-            'Masters Qualification' => $registration->masters_qualification ?: 'Not applicable',
-            'Masters Passout Year' => $registration->masters_passout_year ?: 'Not specified',
-            'Father Name' => $registration->father_name ?: 'Not provided',
-            'Guardian Name' => $registration->guardian_name ?: 'Not applicable',
-            'Guardian Contact' => $registration->guardian_mobile ?: 'Not provided',
-            'Guardian Relationship' => $registration->guardian_relationship ?: 'Not specified',
-            'Current Address' => $currentAddr ?: ($registration->address ?: 'Not provided'),
-            'Permanent Address' => $permanentAddr ?: 'Not provided',
-            'Heard About Us' => trim(($registration->heard_about ?: '-').($registration->heard_other ? ' ('.$registration->heard_other.')' : '')),
-            'Reference (Email / Old Candidate)' => $registration->reference_contact ?: 'Not provided',
-            'Student Photo Uploaded' => $registration->photo_path ? 'Yes (stored privately)' : 'No',
-            'Submitted At' => $registration->created_at?->format('d M Y, h:i A') ?? now()->format('d M Y, h:i A'),
-            'IP Address' => $registration->ip_address ?? '-',
+            return false;
+        }
+
+        try {
+            $mailer = $this->buildRegistrationMailer($registration, $viewUrl, $downloadUrl);
+            $mailer->send();
+
+            Log::info('PHPMailer registration notification sent successfully', $context);
+
+            return true;
+        } catch (PHPMailerException $e) {
+            Log::warning('PHPMailer delivery failed', array_merge($context, [
+                'error' => $e->getMessage(),
+            ]));
+
+            return false;
+        } catch (\Throwable $e) {
+            Log::warning('PHPMailer unexpected failure', array_merge($context, [
+                'exception' => $e::class,
+            ]));
+
+            return false;
+        }
+    }
+
+    /**
+     * Build the Career Transformation registration PHPMailer instance with custom subject, body, buttons & PDF attachment.
+     *
+     * @throws PHPMailerException
+     */
+    public function buildRegistrationMailer(
+        StudentRegistration $registration,
+        ?string $viewUrl = null,
+        ?string $downloadUrl = null,
+    ): PHPMailer {
+        $safeProgram = $this->stripHeaderBreaks($registration->course);
+        $safeStudent = $this->stripHeaderBreaks($registration->full_name);
+        $subject = "New Student Registration | {$safeProgram} | {$safeStudent}";
+
+        $mail = $this->createConfiguredMailer($subject, $registration->email, $registration->full_name);
+        $pdfFilename = $this->registrationPdfService->buildFilename($registration);
+        $pdfBytes = $this->registrationPdfService->renderPdf($registration);
+
+        $mail->Body = view('emails.registration-notification', [
+            'subject' => $subject,
+            'viewUrl' => $viewUrl,
+            'downloadUrl' => $downloadUrl,
+            'pdfFilename' => $pdfFilename,
+        ])->render();
+
+        $altLines = [
+            'Dear KtsTechAi Team,',
+            '',
+            'A new student registration has been successfully submitted through the Career Transformation Program.',
+            '',
+            "Please find the attached PDF containing the student's complete registration details for your review and records.",
+            '',
+            'Please review the attached registration document and proceed with the necessary follow-up.',
+            '',
+            'Best Regards,',
+            'KtsTechAi',
+            'Career Transformation Program',
+            'info@ktstechai.com',
         ];
+        if ($viewUrl !== null && $viewUrl !== '') {
+            $altLines[] = '';
+            $altLines[] = 'View Registration: '.$viewUrl;
+        }
+        if ($downloadUrl !== null && $downloadUrl !== '') {
+            $altLines[] = 'Download PDF: '.$downloadUrl;
+        }
 
-        return $this->sendSubmissionEmail(
-            subject: 'New Student Registration - '.$registration->course,
-            heading: 'Career Transformation Program Registration',
-            intro: 'A student has submitted the Career Transformation Registration form:',
-            rows: $rows,
-            replyToEmail: $registration->email,
-            replyToName: $registration->full_name,
-            context: ['type' => 'student_registration', 'record_id' => $registration->id],
-        );
+        $mail->AltBody = implode("\n", $altLines);
+        $mail->addStringAttachment($pdfBytes, $pdfFilename, PHPMailer::ENCODING_BASE64, 'application/pdf');
+
+        return $mail;
     }
 
     /**
@@ -159,7 +194,7 @@ class PhpMailerService
     }
 
     /**
-     * Build a security-hardened PHPMailer instance for the given submission payload.
+     * Build a security-hardened PHPMailer instance for standard key-value submission emails.
      *
      * @param  array<string, string>  $rows
      *
@@ -170,6 +205,28 @@ class PhpMailerService
         string $heading,
         string $intro,
         array $rows,
+        ?string $replyToEmail = null,
+        ?string $replyToName = null,
+    ): PHPMailer {
+        $mail = $this->createConfiguredMailer($subject, $replyToEmail, $replyToName);
+
+        $mail->Body = view('emails.submission', [
+            'heading' => $heading,
+            'intro' => $intro,
+            'rows' => $rows,
+        ])->render();
+        $mail->AltBody = $this->buildPlainTextBody($heading, $intro, $rows);
+
+        return $mail;
+    }
+
+    /**
+     * Initialize a configured PHPMailer SMTP client with strict TLS & header-injection protection.
+     *
+     * @throws PHPMailerException
+     */
+    protected function createConfiguredMailer(
+        string $subject,
         ?string $replyToEmail = null,
         ?string $replyToName = null,
     ): PHPMailer {
@@ -220,12 +277,6 @@ class PhpMailerService
 
         $mail->isHTML(true);
         $mail->Subject = $this->stripHeaderBreaks($subject);
-        $mail->Body = view('emails.submission', [
-            'heading' => $heading,
-            'intro' => $intro,
-            'rows' => $rows,
-        ])->render();
-        $mail->AltBody = $this->buildPlainTextBody($heading, $intro, $rows);
 
         return $mail;
     }
