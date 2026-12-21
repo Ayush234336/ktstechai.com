@@ -18,7 +18,18 @@ class ListRegistrationsCommand extends Command
         $items = StudentRegistration::query()
             ->latest('id')
             ->limit($limit)
-            ->get(['id', 'full_name', 'mobile', 'email', 'course', 'current_status', 'status', 'created_at']);
+            ->get([
+                'id',
+                'full_name',
+                'mobile',
+                'email',
+                'course',
+                'graduation_qualification',
+                'graduation_passout_year',
+                'father_name',
+                'status',
+                'created_at',
+            ]);
 
         if ($items->isEmpty()) {
             $this->info('No student registrations recorded yet.');
@@ -27,14 +38,16 @@ class ListRegistrationsCommand extends Command
         }
 
         $this->table(
-            ['ID', 'Full Name', 'Mobile', 'Email', 'Course', 'Profile', 'Status', 'Submitted At'],
+            ['ID', 'Full Name', 'Mobile', 'Email', 'Course', 'Qualification', 'Passout', 'Father Name', 'Status', 'Submitted At'],
             $items->map(fn (StudentRegistration $r) => [
                 $r->id,
                 $r->full_name,
                 $r->mobile,
                 $r->email,
                 $r->course,
-                $r->current_status,
+                $r->graduation_qualification ?: '-',
+                $r->graduation_passout_year ?: '-',
+                $r->father_name ?: '-',
                 $r->status,
                 $r->created_at?->format('Y-m-d H:i:s'),
             ])->all()

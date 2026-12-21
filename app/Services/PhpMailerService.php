@@ -74,6 +74,21 @@ class PhpMailerService
      */
     public function sendRegistrationNotification(StudentRegistration $registration): bool
     {
+        $currentAddr = trim(implode(', ', array_filter([
+            $registration->current_street_address,
+            $registration->current_city,
+            $registration->current_state,
+            $registration->current_country,
+            $registration->current_pin_code ? 'PIN: '.$registration->current_pin_code : null,
+        ])));
+        $permanentAddr = trim(implode(', ', array_filter([
+            $registration->permanent_street_address,
+            $registration->permanent_city,
+            $registration->permanent_state,
+            $registration->permanent_country,
+            $registration->permanent_pin_code ? 'PIN: '.$registration->permanent_pin_code : null,
+        ])));
+
         $rows = [
             'Submission Type' => 'Career Transformation - Student Registration',
             'Registration ID' => '#'.$registration->id,
@@ -82,17 +97,21 @@ class PhpMailerService
             'Date of Birth' => $registration->date_of_birth?->format('d M Y') ?? 'Not provided',
             'Primary Mobile' => $registration->mobile,
             'WhatsApp Number' => $registration->whatsapp_number ?: 'Not provided',
-            'Email Address' => $registration->email,
-            'Highest Qualification' => $registration->qualification ?: 'Not specified',
-            'Specialization / Branch' => $registration->specialization ?: 'Not specified',
-            'College / University' => $registration->college ?: 'Not specified',
-            'Passing Year' => $registration->passing_year ?: 'Not specified',
-            'Current Status' => $registration->current_status,
-            'Parent / Guardian' => $registration->guardian_name ?: 'Not provided',
+            'Secondary Mobile' => $registration->secondary_mobile ?: 'Not provided',
+            'Primary Email' => $registration->email,
+            'Secondary Email' => $registration->secondary_email ?: 'Not provided',
+            'Graduation Qualification' => $registration->graduation_qualification ?: ($registration->qualification ?: 'Not specified'),
+            'Graduation Passout Year' => $registration->graduation_passout_year ?: ($registration->passing_year ?: 'Not specified'),
+            'Masters Qualification' => $registration->masters_qualification ?: 'Not applicable',
+            'Masters Passout Year' => $registration->masters_passout_year ?: 'Not specified',
+            'Father Name' => $registration->father_name ?: 'Not provided',
+            'Guardian Name' => $registration->guardian_name ?: 'Not applicable',
             'Guardian Contact' => $registration->guardian_mobile ?: 'Not provided',
-            'City / State / PIN' => trim(($registration->city ?: '-').', '.($registration->state ?: '-').' - '.($registration->pin_code ?: '-')),
-            'Address' => $registration->address ?: 'Not provided',
+            'Guardian Relationship' => $registration->guardian_relationship ?: 'Not specified',
+            'Current Address' => $currentAddr ?: ($registration->address ?: 'Not provided'),
+            'Permanent Address' => $permanentAddr ?: 'Not provided',
             'Heard About Us' => trim(($registration->heard_about ?: '-').($registration->heard_other ? ' ('.$registration->heard_other.')' : '')),
+            'Reference (Email / Old Candidate)' => $registration->reference_contact ?: 'Not provided',
             'Student Photo Uploaded' => $registration->photo_path ? 'Yes (stored privately)' : 'No',
             'Submitted At' => $registration->created_at?->format('d M Y, h:i A') ?? now()->format('d M Y, h:i A'),
             'IP Address' => $registration->ip_address ?? '-',

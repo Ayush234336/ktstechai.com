@@ -207,13 +207,44 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Normalize 10-digit numeric fields on input
-    document.querySelectorAll('input[name="mobile"], input[name="whatsapp_number"], input[name="guardian_mobile"]').forEach((input) => {
+    document.querySelectorAll('input[name="mobile"], input[name="whatsapp_number"], input[name="secondary_mobile"], input[name="guardian_mobile"]').forEach((input) => {
         input.addEventListener('input', () => {
             input.value = input.value.replace(/\D/g, '').slice(0, 10);
         });
     });
 
-    document.querySelectorAll('input[name="pin_code"]').forEach((input) => {
+    // Optional "Same as Current Address" copy helper on Career Registration form
+    const sameAsCurrentCheckbox = document.getElementById('regSameAsCurrent');
+    if (sameAsCurrentCheckbox) {
+        const currentStreet = document.getElementById('reg_current_street');
+        const currentCity = document.getElementById('reg_current_city');
+        const currentState = document.getElementById('reg_current_state');
+        const currentCountry = document.getElementById('reg_current_country');
+        const currentPin = document.getElementById('reg_current_pin');
+        const permanentStreet = document.getElementById('reg_permanent_street');
+        const permanentCity = document.getElementById('reg_permanent_city');
+        const permanentState = document.getElementById('reg_permanent_state');
+        const permanentCountry = document.getElementById('reg_permanent_country');
+        const permanentPin = document.getElementById('reg_permanent_pin');
+
+        const syncPermanentAddress = () => {
+            if (!sameAsCurrentCheckbox.checked) return;
+            if (permanentStreet && currentStreet) permanentStreet.value = currentStreet.value;
+            if (permanentCity && currentCity) permanentCity.value = currentCity.value;
+            if (permanentState && currentState) permanentState.value = currentState.value;
+            if (permanentCountry && currentCountry) permanentCountry.value = currentCountry.value;
+            if (permanentPin && currentPin) permanentPin.value = currentPin.value;
+        };
+
+        sameAsCurrentCheckbox.addEventListener('change', syncPermanentAddress);
+        [currentStreet, currentCity, currentState, currentCountry, currentPin].forEach((field) => {
+            if (!field) return;
+            field.addEventListener('input', syncPermanentAddress);
+            field.addEventListener('change', syncPermanentAddress);
+        });
+    }
+
+    document.querySelectorAll('input[name="pin_code"], input[name="current_pin_code"], input[name="permanent_pin_code"]').forEach((input) => {
         input.addEventListener('input', () => {
             input.value = input.value.replace(/\D/g, '').slice(0, 6);
         });

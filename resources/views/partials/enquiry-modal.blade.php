@@ -115,7 +115,6 @@
                                 <option value="B.Sc / M.Sc">B.Sc / M.Sc</option>
                                 <option value="BBA / MBA">BBA / MBA</option>
                                 <option value="Diploma">Diploma</option>
-                                <option value="12th / Pursuing Graduation">12th / Pursuing Graduation</option>
                                 <option value="Other">Other</option>
                             </select>
                         </div>

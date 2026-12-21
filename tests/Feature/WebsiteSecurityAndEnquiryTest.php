@@ -261,7 +261,20 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
             'full_name' => 'Ananya Gupta',
             'mobile' => '7048993705',
             'email' => 'ananya@example.com',
-            'current_status' => 'Student',
+            'graduation_qualification' => 'B.Tech / B.E.',
+            'graduation_passout_year' => '2025',
+            'father_name' => 'Rakesh Gupta',
+            'guardian_mobile' => '9876543210',
+            'current_street_address' => 'Sector 4, Greater Noida West',
+            'current_city' => 'Noida',
+            'current_state' => 'Uttar Pradesh',
+            'current_country' => 'India',
+            'current_pin_code' => '201301',
+            'permanent_street_address' => 'Civil Lines',
+            'permanent_city' => 'Gorakhpur',
+            'permanent_state' => 'Uttar Pradesh',
+            'permanent_country' => 'India',
+            'permanent_pin_code' => '273001',
             'declaration' => '1',
             'captcha' => $fakeCode,
             'website' => '',
@@ -269,7 +282,7 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $badResponse->assertSessionHasErrors(['photo']);
         $this->assertDatabaseCount('student_registrations', 0);
 
-        // Valid PNG photo + full submission persists cleanly (real 1x1 PNG bytes, no GD dependency)
+        // Valid PNG photo + full v2 registration persists cleanly (real 1x1 PNG bytes, no GD dependency)
         $goodCode = $captchaService->generate($session);
         $validPngBytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=');
         $realPhoto = UploadedFile::fake()->createWithContent('student.png', $validPngBytes);
@@ -281,19 +294,29 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
             'date_of_birth' => '2003-05-14',
             'mobile' => '70489 93705',
             'whatsapp_number' => '7048993705',
+            'secondary_mobile' => '9123456789',
             'email' => 'ananya@example.com',
-            'qualification' => 'B.Tech / B.E.',
-            'specialization' => 'CSE',
-            'college' => 'AKTU',
-            'passing_year' => '2025',
-            'current_status' => 'Student',
+            'secondary_email' => 'ananya.alt@example.com',
+            'graduation_qualification' => 'B.Tech / B.E.',
+            'graduation_passout_year' => '2025',
+            'masters_qualification' => 'M.Tech AI',
+            'masters_passout_year' => '2027',
+            'father_name' => 'Rakesh Gupta',
             'guardian_name' => 'Rakesh Gupta',
             'guardian_mobile' => '9876543210',
-            'city' => 'Noida',
-            'state' => 'Uttar Pradesh',
-            'pin_code' => '201301',
-            'address' => 'Sector 4, Greater Noida West',
-            'heard_about' => ['Google', 'LinkedIn'],
+            'guardian_relationship' => 'Father',
+            'current_street_address' => 'Sector 4, Greater Noida West',
+            'current_city' => 'Noida',
+            'current_state' => 'Uttar Pradesh',
+            'current_country' => 'India',
+            'current_pin_code' => '201301',
+            'permanent_street_address' => 'Civil Lines, Ward 12',
+            'permanent_city' => 'Gorakhpur',
+            'permanent_state' => 'Uttar Pradesh',
+            'permanent_country' => 'India',
+            'permanent_pin_code' => '273001',
+            'heard_about' => ['Old Candidate', 'Google', 'LinkedIn'],
+            'reference_contact' => 'rahul.alumni@example.com',
             'declaration' => '1',
             'captcha' => $goodCode,
             'website' => '',
@@ -304,8 +327,20 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
 
         $saved = StudentRegistration::query()->firstOrFail();
         $this->assertSame('Ananya Gupta', $saved->full_name);
-        $this->assertSame('AI-Powered Data Science', $saved->course);
-        $this->assertSame('Google, LinkedIn', $saved->heard_about);
+        $this->assertSame('9123456789', $saved->secondary_mobile);
+        $this->assertSame('ananya.alt@example.com', $saved->secondary_email);
+        $this->assertSame('B.Tech / B.E.', $saved->graduation_qualification);
+        $this->assertSame('2025', $saved->graduation_passout_year);
+        $this->assertSame('M.Tech AI', $saved->masters_qualification);
+        $this->assertSame('2027', $saved->masters_passout_year);
+        $this->assertSame('Rakesh Gupta', $saved->father_name);
+        $this->assertSame('Father', $saved->guardian_relationship);
+        $this->assertSame('Sector 4, Greater Noida West', $saved->current_street_address);
+        $this->assertSame('201301', $saved->current_pin_code);
+        $this->assertSame('Gorakhpur', $saved->permanent_city);
+        $this->assertSame('273001', $saved->permanent_pin_code);
+        $this->assertSame('Old Candidate, Google, LinkedIn', $saved->heard_about);
+        $this->assertSame('rahul.alumni@example.com', $saved->reference_contact);
         $this->assertSame('new', $saved->status);
         $this->assertNotNull($saved->photo_path);
         $this->assertStringStartsWith('student-photos/', $saved->photo_path);
@@ -412,7 +447,20 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
             'full_name' => 'Karan Verma',
             'mobile' => '7048993705',
             'email' => 'karan@example.com',
-            'current_status' => 'Fresher',
+            'graduation_qualification' => 'MCA',
+            'graduation_passout_year' => '2025',
+            'father_name' => 'Rajesh Verma',
+            'guardian_mobile' => '9876543210',
+            'current_street_address' => 'Sector 4, Noida',
+            'current_city' => 'Noida',
+            'current_state' => 'Uttar Pradesh',
+            'current_country' => 'India',
+            'current_pin_code' => '201301',
+            'permanent_street_address' => 'Sector 4, Noida',
+            'permanent_city' => 'Noida',
+            'permanent_state' => 'Uttar Pradesh',
+            'permanent_country' => 'India',
+            'permanent_pin_code' => '201301',
             'declaration' => '1',
             'captcha' => $code3,
             'website' => '',

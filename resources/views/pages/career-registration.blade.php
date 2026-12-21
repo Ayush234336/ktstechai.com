@@ -34,24 +34,45 @@
                     </div>
                 @endif
 
+                @php
+                    $selectedCourse = old('course', request('program', ''));
+                    $courses = [
+                        'AI-Powered Data Science',
+                        'Full Stack Development',
+                        'AI-Powered Software Testing',
+                    ];
+                    $gradQualifications = [
+                        'B.Tech / B.E.',
+                        'BCA',
+                        'B.Sc (CS / IT / Science)',
+                        'MCA',
+                        'M.Tech / M.E.',
+                        'M.Sc',
+                        'BBA / MBA',
+                        'B.Com / M.Com',
+                        'B.A.',
+                        'Diploma / Other Graduate',
+                    ];
+                    $indianStates = [
+                        'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
+                        'Delhi NCR', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand',
+                        'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur',
+                        'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab', 'Rajasthan',
+                        'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh',
+                        'Uttarakhand', 'West Bengal', 'Chandigarh', 'Jammu & Kashmir', 'Other',
+                    ];
+                    $countries = [
+                        'India', 'United States', 'United Kingdom', 'Canada', 'Australia',
+                        'United Arab Emirates', 'Singapore', 'Germany', 'Other',
+                    ];
+                @endphp
+
                 <form method="POST" action="{{ route('career.registration.store') }}" enctype="multipart/form-data" novalidate>
                     @csrf
                     <div class="hp-field" aria-hidden="true">
                         <label for="reg_website">Website</label>
                         <input type="text" id="reg_website" name="website" value="" tabindex="-1" autocomplete="off">
                     </div>
-
-                    @php
-                        $selectedCourse = old('course', request('program', ''));
-                        $courses = [
-                            'AI-Powered Data Science',
-                            'Full Stack Development',
-                            'AI-Powered Software Testing',
-                            'Six Months Live Projects',
-                            'PHP & Laravel Development',
-                            'Other IT Trainings',
-                        ];
-                    @endphp
 
                     <!-- Top Program + Photo Box -->
                     <div class="kts-reg-top-row">
@@ -129,7 +150,7 @@
                             </div>
 
                             <div class="kts-form-group">
-                                <label for="reg_mobile" class="kts-form-label">Primary Mobile Number <span class="kts-required-star">*</span></label>
+                                <label for="reg_mobile" class="kts-form-label">Mobile Number (Primary) <span class="kts-required-star">*</span></label>
                                 <div class="kts-input-wrap">
                                     <span class="kts-input-icon" aria-hidden="true">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
@@ -150,8 +171,19 @@
                                 @error('whatsapp_number') <span class="kts-field-error">{{ $message }}</span> @enderror
                             </div>
 
-                            <div class="kts-form-group kts-col-span-2">
-                                <label for="reg_email" class="kts-form-label">Email Address <span class="kts-required-star">*</span></label>
+                            <div class="kts-form-group">
+                                <label for="reg_secondary_mobile" class="kts-form-label">Mobile Number (Secondary)</label>
+                                <div class="kts-input-wrap">
+                                    <span class="kts-input-icon" aria-hidden="true">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                                    </span>
+                                    <input type="tel" id="reg_secondary_mobile" name="secondary_mobile" value="{{ old('secondary_mobile') }}" class="kts-input @error('secondary_mobile') is-invalid @enderror" placeholder="Enter 10-digit mobile number (optional)" maxlength="10" inputmode="numeric">
+                                </div>
+                                @error('secondary_mobile') <span class="kts-field-error">{{ $message }}</span> @enderror
+                            </div>
+
+                            <div class="kts-form-group">
+                                <label for="reg_email" class="kts-form-label">Email Address (Primary) <span class="kts-required-star">*</span></label>
                                 <div class="kts-input-wrap">
                                     <span class="kts-input-icon" aria-hidden="true">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>
@@ -159,6 +191,17 @@
                                     <input type="email" id="reg_email" name="email" value="{{ old('email') }}" class="kts-input @error('email') is-invalid @enderror" placeholder="Enter your email address" maxlength="150" required>
                                 </div>
                                 @error('email') <span class="kts-field-error">{{ $message }}</span> @enderror
+                            </div>
+
+                            <div class="kts-form-group">
+                                <label for="reg_secondary_email" class="kts-form-label">Email Address (Secondary)</label>
+                                <div class="kts-input-wrap">
+                                    <span class="kts-input-icon" aria-hidden="true">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>
+                                    </span>
+                                    <input type="email" id="reg_secondary_email" name="secondary_email" value="{{ old('secondary_email') }}" class="kts-input @error('secondary_email') is-invalid @enderror" placeholder="Enter your email address (optional)" maxlength="150">
+                                </div>
+                                @error('secondary_email') <span class="kts-field-error">{{ $message }}</span> @enderror
                             </div>
                         </div>
                     </div>
@@ -169,69 +212,65 @@
                             <span class="kts-step-num">2</span>
                             <h2>Educational Details</h2>
                         </div>
-                        <div class="kts-reg-grid-3">
+                        <div class="kts-reg-grid-2">
                             <div class="kts-form-group">
-                                <label for="reg_qualification" class="kts-form-label">Highest Qualification</label>
+                                <label for="reg_graduation_qualification" class="kts-form-label">Graduation Qualification <span class="kts-required-star">*</span></label>
                                 <div class="kts-input-wrap">
                                     <span class="kts-input-icon" aria-hidden="true">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm-7 9.18V16c0 2.21 3.13 4 7 4s7-1.79 7-4v-3.82L12 16l-7-3.82z"/></svg>
                                     </span>
-                                    <select id="reg_qualification" name="qualification" class="kts-input kts-select">
-                                        <option value="">Select Qualification</option>
-                                        @foreach (['B.Tech / B.E.', 'BCA / MCA', 'B.Sc / M.Sc', 'BBA / MBA', 'Diploma', '12th / Pursuing Graduation', 'Other'] as $qual)
-                                            <option value="{{ $qual }}" @selected(old('qualification') === $qual)>{{ $qual }}</option>
+                                    <select id="reg_graduation_qualification" name="graduation_qualification" class="kts-input kts-select @error('graduation_qualification') is-invalid @enderror" required>
+                                        <option value="">Select qualification (B.Tech/BCA/B.Sc/MCA/etc.)</option>
+                                        @foreach ($gradQualifications as $qual)
+                                            <option value="{{ $qual }}" @selected(old('graduation_qualification') === $qual)>{{ $qual }}</option>
                                         @endforeach
                                     </select>
                                 </div>
+                                @error('graduation_qualification') <span class="kts-field-error">{{ $message }}</span> @enderror
                             </div>
 
                             <div class="kts-form-group">
-                                <label for="reg_specialization" class="kts-form-label">Specialization / Branch</label>
-                                <div class="kts-input-wrap">
-                                    <span class="kts-input-icon" aria-hidden="true">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg>
-                                    </span>
-                                    <input type="text" id="reg_specialization" name="specialization" value="{{ old('specialization') }}" class="kts-input" placeholder="Enter your specialization / branch" maxlength="120">
-                                </div>
-                            </div>
-
-                            <div class="kts-form-group">
-                                <label for="reg_college" class="kts-form-label">College / University</label>
-                                <div class="kts-input-wrap">
-                                    <span class="kts-input-icon" aria-hidden="true">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/></svg>
-                                    </span>
-                                    <input type="text" id="reg_college" name="college" value="{{ old('college') }}" class="kts-input" placeholder="Enter college / university name" maxlength="180">
-                                </div>
-                            </div>
-
-                            <div class="kts-form-group">
-                                <label for="reg_passing_year" class="kts-form-label">Passing Year</label>
+                                <label for="reg_graduation_passout_year" class="kts-form-label">Passout Year <span class="kts-required-star">*</span></label>
                                 <div class="kts-input-wrap">
                                     <span class="kts-input-icon" aria-hidden="true">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                                     </span>
-                                    <select id="reg_passing_year" name="passing_year" class="kts-input kts-select">
-                                        <option value="">Select Passing Year</option>
-                                        @for ($yr = 2029; $yr >= 2016; $yr--)
-                                            <option value="{{ $yr }}" @selected((string) old('passing_year') === (string) $yr)>{{ $yr }}</option>
+                                    <select id="reg_graduation_passout_year" name="graduation_passout_year" class="kts-input kts-select @error('graduation_passout_year') is-invalid @enderror" required>
+                                        <option value="">Select passout year</option>
+                                        <option value="Pursuing" @selected(old('graduation_passout_year') === 'Pursuing')>Pursuing</option>
+                                        @for ($yr = 2029; $yr >= 2012; $yr--)
+                                            <option value="{{ $yr }}" @selected((string) old('graduation_passout_year') === (string) $yr)>{{ $yr }}</option>
                                         @endfor
                                     </select>
                                 </div>
+                                @error('graduation_passout_year') <span class="kts-field-error">{{ $message }}</span> @enderror
                             </div>
 
-                            <div class="kts-form-group kts-col-span-2">
-                                <span class="kts-form-label">Current Status <span class="kts-required-star">*</span></span>
-                                <div class="kts-radio-group">
-                                    @php $statusVal = old('current_status', 'Student'); @endphp
-                                    @foreach (['Student', 'Fresher', 'Working Professional'] as $statusOption)
-                                        <label class="kts-radio-label">
-                                            <input type="radio" name="current_status" value="{{ $statusOption }}" @checked($statusVal === $statusOption) required>
-                                            <span>{{ $statusOption }}</span>
-                                        </label>
-                                    @endforeach
+                            <div class="kts-form-group">
+                                <label for="reg_masters_qualification" class="kts-form-label">Masters Qualification (If Applicable)</label>
+                                <div class="kts-input-wrap">
+                                    <span class="kts-input-icon" aria-hidden="true">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm-7 9.18V16c0 2.21 3.13 4 7 4s7-1.79 7-4v-3.82L12 16l-7-3.82z"/></svg>
+                                    </span>
+                                    <input type="text" id="reg_masters_qualification" name="masters_qualification" value="{{ old('masters_qualification') }}" class="kts-input @error('masters_qualification') is-invalid @enderror" placeholder="Enter masters qualification" maxlength="120">
                                 </div>
-                                @error('current_status') <span class="kts-field-error">{{ $message }}</span> @enderror
+                                @error('masters_qualification') <span class="kts-field-error">{{ $message }}</span> @enderror
+                            </div>
+
+                            <div class="kts-form-group">
+                                <label for="reg_masters_passout_year" class="kts-form-label">Passout Year</label>
+                                <div class="kts-input-wrap">
+                                    <span class="kts-input-icon" aria-hidden="true">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                    </span>
+                                    <select id="reg_masters_passout_year" name="masters_passout_year" class="kts-input kts-select">
+                                        <option value="">Select passout year</option>
+                                        <option value="Pursuing" @selected(old('masters_passout_year') === 'Pursuing')>Pursuing</option>
+                                        @for ($yr = 2029; $yr >= 2012; $yr--)
+                                            <option value="{{ $yr }}" @selected((string) old('masters_passout_year') === (string) $yr)>{{ $yr }}</option>
+                                        @endfor
+                                    </select>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -244,119 +283,289 @@
                         </div>
                         <div class="kts-reg-grid-2">
                             <div class="kts-form-group">
-                                <label for="reg_guardian_name" class="kts-form-label">Parent / Guardian Name</label>
+                                <label for="reg_father_name" class="kts-form-label">Father Name <span class="kts-required-star">*</span></label>
+                                <div class="kts-input-wrap">
+                                    <span class="kts-input-icon" aria-hidden="true">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+                                    </span>
+                                    <input type="text" id="reg_father_name" name="father_name" value="{{ old('father_name') }}" class="kts-input @error('father_name') is-invalid @enderror" placeholder="Enter father's full name" maxlength="100" required>
+                                </div>
+                                @error('father_name') <span class="kts-field-error">{{ $message }}</span> @enderror
+                            </div>
+
+                            <div class="kts-form-group">
+                                <label for="reg_guardian_name" class="kts-form-label">Guardian Name (If Applicable)</label>
                                 <div class="kts-input-wrap">
                                     <span class="kts-input-icon" aria-hidden="true">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                                     </span>
-                                    <input type="text" id="reg_guardian_name" name="guardian_name" value="{{ old('guardian_name') }}" class="kts-input @error('guardian_name') is-invalid @enderror" placeholder="Enter parent / guardian name" maxlength="100">
+                                    <input type="text" id="reg_guardian_name" name="guardian_name" value="{{ old('guardian_name') }}" class="kts-input @error('guardian_name') is-invalid @enderror" placeholder="Enter guardian name" maxlength="100">
                                 </div>
                                 @error('guardian_name') <span class="kts-field-error">{{ $message }}</span> @enderror
                             </div>
 
                             <div class="kts-form-group">
-                                <label for="reg_guardian_mobile" class="kts-form-label">Contact Number</label>
+                                <label for="reg_guardian_mobile" class="kts-form-label">Contact Number <span class="kts-required-star">*</span></label>
                                 <div class="kts-input-wrap">
                                     <span class="kts-input-icon" aria-hidden="true">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
                                     </span>
-                                    <input type="tel" id="reg_guardian_mobile" name="guardian_mobile" value="{{ old('guardian_mobile') }}" class="kts-input @error('guardian_mobile') is-invalid @enderror" placeholder="Enter 10-digit contact number" maxlength="10" inputmode="numeric">
+                                    <input type="tel" id="reg_guardian_mobile" name="guardian_mobile" value="{{ old('guardian_mobile') }}" class="kts-input @error('guardian_mobile') is-invalid @enderror" placeholder="Enter 10-digit contact number" maxlength="10" inputmode="numeric" required>
                                 </div>
                                 @error('guardian_mobile') <span class="kts-field-error">{{ $message }}</span> @enderror
+                            </div>
+
+                            <div class="kts-form-group">
+                                <label for="reg_guardian_relationship" class="kts-form-label">Guardian Relationship</label>
+                                <div class="kts-input-wrap">
+                                    <span class="kts-input-icon" aria-hidden="true">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                    </span>
+                                    <input type="text" id="reg_guardian_relationship" name="guardian_relationship" value="{{ old('guardian_relationship') }}" class="kts-input @error('guardian_relationship') is-invalid @enderror" placeholder="Enter relationship (e.g., Father, Mother, Uncle)" maxlength="60">
+                                </div>
+                                @error('guardian_relationship') <span class="kts-field-error">{{ $message }}</span> @enderror
                             </div>
                         </div>
                     </div>
 
-                    <!-- Section 4: Address Details -->
+                    <!-- Section 4: Address Details (Current + Permanent) -->
                     <div class="kts-reg-block">
                         <div class="kts-reg-block-head">
                             <span class="kts-step-num">4</span>
                             <h2>Address Details</h2>
                         </div>
-                        <div class="kts-reg-grid-3">
-                            <div class="kts-form-group">
-                                <label for="reg_city" class="kts-form-label">Current City</label>
-                                <div class="kts-input-wrap">
-                                    <span class="kts-input-icon" aria-hidden="true">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                                    </span>
-                                    <input type="text" id="reg_city" name="city" value="{{ old('city') }}" class="kts-input" placeholder="Enter current city" maxlength="80">
+                        <div class="kts-addr-grid-2">
+                            <!-- Current Address Sub-Card -->
+                            <div class="kts-addr-card">
+                                <div class="kts-addr-card-head">
+                                    <div class="kts-addr-head-left">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                                        </svg>
+                                        <span>Current Address</span>
+                                    </div>
+                                </div>
+
+                                <div class="kts-addr-card-body">
+                                    <div class="kts-form-group">
+                                        <label for="reg_current_street" class="kts-form-label">Street Address <span class="kts-required-star">*</span></label>
+                                        <div class="kts-input-wrap kts-textarea-icon-wrap">
+                                            <span class="kts-input-icon kts-textarea-icon" aria-hidden="true">
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                            </span>
+                                            <textarea id="reg_current_street" name="current_street_address" class="kts-textarea kts-textarea-with-icon @error('current_street_address') is-invalid @enderror" placeholder="Enter your complete current address" maxlength="300" required>{{ old('current_street_address') }}</textarea>
+                                        </div>
+                                        @error('current_street_address') <span class="kts-field-error">{{ $message }}</span> @enderror
+                                    </div>
+
+                                    <div class="kts-addr-mini-grid-2">
+                                        <div class="kts-form-group">
+                                            <label for="reg_current_city" class="kts-form-label">City <span class="kts-required-star">*</span></label>
+                                            <div class="kts-input-wrap">
+                                                <span class="kts-input-icon" aria-hidden="true">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+                                                </span>
+                                                <input type="text" id="reg_current_city" name="current_city" value="{{ old('current_city') }}" class="kts-input @error('current_city') is-invalid @enderror" placeholder="Enter city" maxlength="80" required>
+                                            </div>
+                                            @error('current_city') <span class="kts-field-error">{{ $message }}</span> @enderror
+                                        </div>
+
+                                        <div class="kts-form-group">
+                                            <label for="reg_current_state" class="kts-form-label">State <span class="kts-required-star">*</span></label>
+                                            <div class="kts-input-wrap">
+                                                <span class="kts-input-icon" aria-hidden="true">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                                </span>
+                                                <select id="reg_current_state" name="current_state" class="kts-input kts-select @error('current_state') is-invalid @enderror" required>
+                                                    <option value="">Select state</option>
+                                                    @foreach ($indianStates as $st)
+                                                        <option value="{{ $st }}" @selected(old('current_state') === $st)>{{ $st }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            @error('current_state') <span class="kts-field-error">{{ $message }}</span> @enderror
+                                        </div>
+
+                                        <div class="kts-form-group">
+                                            <label for="reg_current_country" class="kts-form-label">Country <span class="kts-required-star">*</span></label>
+                                            <div class="kts-input-wrap">
+                                                <span class="kts-input-icon" aria-hidden="true">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                                                </span>
+                                                <select id="reg_current_country" name="current_country" class="kts-input kts-select @error('current_country') is-invalid @enderror" required>
+                                                    <option value="">Select country</option>
+                                                    @foreach ($countries as $country)
+                                                        <option value="{{ $country }}" @selected(old('current_country', 'India') === $country)>{{ $country }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            @error('current_country') <span class="kts-field-error">{{ $message }}</span> @enderror
+                                        </div>
+
+                                        <div class="kts-form-group">
+                                            <label for="reg_current_pin" class="kts-form-label">PIN Code <span class="kts-required-star">*</span></label>
+                                            <div class="kts-input-wrap">
+                                                <span class="kts-input-icon" aria-hidden="true">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="8" x2="17" y2="8"/><line x1="7" y1="12" x2="13" y2="12"/></svg>
+                                                </span>
+                                                <input type="text" id="reg_current_pin" name="current_pin_code" value="{{ old('current_pin_code') }}" class="kts-input @error('current_pin_code') is-invalid @enderror" placeholder="Enter PIN code" maxlength="6" inputmode="numeric" required>
+                                            </div>
+                                            @error('current_pin_code') <span class="kts-field-error">{{ $message }}</span> @enderror
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="kts-form-group">
-                                <label for="reg_state" class="kts-form-label">State</label>
-                                <div class="kts-input-wrap">
-                                    <span class="kts-input-icon" aria-hidden="true">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                                    </span>
-                                    <select id="reg_state" name="state" class="kts-input kts-select">
-                                        <option value="">Select state</option>
-                                        @foreach (['Uttar Pradesh', 'Delhi NCR', 'Haryana', 'Bihar', 'Madhya Pradesh', 'Rajasthan', 'Maharashtra', 'Karnataka', 'Other'] as $st)
-                                            <option value="{{ $st }}" @selected(old('state') === $st)>{{ $st }}</option>
-                                        @endforeach
-                                    </select>
+                            <!-- Permanent Address Sub-Card -->
+                            <div class="kts-addr-card">
+                                <div class="kts-addr-card-head">
+                                    <div class="kts-addr-head-left">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                                        </svg>
+                                        <span>Permanent Address</span>
+                                    </div>
+                                    <label class="kts-addr-same-toggle">
+                                        <input type="checkbox" id="regSameAsCurrent">
+                                        <span>Same as Current</span>
+                                    </label>
+                                </div>
+
+                                <div class="kts-addr-card-body">
+                                    <div class="kts-form-group">
+                                        <label for="reg_permanent_street" class="kts-form-label">Street Address <span class="kts-required-star">*</span></label>
+                                        <div class="kts-input-wrap kts-textarea-icon-wrap">
+                                            <span class="kts-input-icon kts-textarea-icon" aria-hidden="true">
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                            </span>
+                                            <textarea id="reg_permanent_street" name="permanent_street_address" class="kts-textarea kts-textarea-with-icon @error('permanent_street_address') is-invalid @enderror" placeholder="Enter your complete permanent address" maxlength="300" required>{{ old('permanent_street_address') }}</textarea>
+                                        </div>
+                                        @error('permanent_street_address') <span class="kts-field-error">{{ $message }}</span> @enderror
+                                    </div>
+
+                                    <div class="kts-addr-mini-grid-2">
+                                        <div class="kts-form-group">
+                                            <label for="reg_permanent_city" class="kts-form-label">City <span class="kts-required-star">*</span></label>
+                                            <div class="kts-input-wrap">
+                                                <span class="kts-input-icon" aria-hidden="true">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+                                                </span>
+                                                <input type="text" id="reg_permanent_city" name="permanent_city" value="{{ old('permanent_city') }}" class="kts-input @error('permanent_city') is-invalid @enderror" placeholder="Enter city" maxlength="80" required>
+                                            </div>
+                                            @error('permanent_city') <span class="kts-field-error">{{ $message }}</span> @enderror
+                                        </div>
+
+                                        <div class="kts-form-group">
+                                            <label for="reg_permanent_state" class="kts-form-label">State <span class="kts-required-star">*</span></label>
+                                            <div class="kts-input-wrap">
+                                                <span class="kts-input-icon" aria-hidden="true">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                                </span>
+                                                <select id="reg_permanent_state" name="permanent_state" class="kts-input kts-select @error('permanent_state') is-invalid @enderror" required>
+                                                    <option value="">Select state</option>
+                                                    @foreach ($indianStates as $st)
+                                                        <option value="{{ $st }}" @selected(old('permanent_state') === $st)>{{ $st }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            @error('permanent_state') <span class="kts-field-error">{{ $message }}</span> @enderror
+                                        </div>
+
+                                        <div class="kts-form-group">
+                                            <label for="reg_permanent_country" class="kts-form-label">Country <span class="kts-required-star">*</span></label>
+                                            <div class="kts-input-wrap">
+                                                <span class="kts-input-icon" aria-hidden="true">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                                                </span>
+                                                <select id="reg_permanent_country" name="permanent_country" class="kts-input kts-select @error('permanent_country') is-invalid @enderror" required>
+                                                    <option value="">Select country</option>
+                                                    @foreach ($countries as $country)
+                                                        <option value="{{ $country }}" @selected(old('permanent_country', 'India') === $country)>{{ $country }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            @error('permanent_country') <span class="kts-field-error">{{ $message }}</span> @enderror
+                                        </div>
+
+                                        <div class="kts-form-group">
+                                            <label for="reg_permanent_pin" class="kts-form-label">PIN Code <span class="kts-required-star">*</span></label>
+                                            <div class="kts-input-wrap">
+                                                <span class="kts-input-icon" aria-hidden="true">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="8" x2="17" y2="8"/><line x1="7" y1="12" x2="13" y2="12"/></svg>
+                                                </span>
+                                                <input type="text" id="reg_permanent_pin" name="permanent_pin_code" value="{{ old('permanent_pin_code') }}" class="kts-input @error('permanent_pin_code') is-invalid @enderror" placeholder="Enter PIN code" maxlength="6" inputmode="numeric" required>
+                                            </div>
+                                            @error('permanent_pin_code') <span class="kts-field-error">{{ $message }}</span> @enderror
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-
-                            <div class="kts-form-group">
-                                <label for="reg_pin" class="kts-form-label">PIN Code</label>
-                                <div class="kts-input-wrap">
-                                    <span class="kts-input-icon" aria-hidden="true">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="8" x2="17" y2="8"/><line x1="7" y1="12" x2="13" y2="12"/></svg>
-                                    </span>
-                                    <input type="text" id="reg_pin" name="pin_code" value="{{ old('pin_code') }}" class="kts-input @error('pin_code') is-invalid @enderror" placeholder="Enter PIN code" maxlength="6" inputmode="numeric">
-                                </div>
-                                @error('pin_code') <span class="kts-field-error">{{ $message }}</span> @enderror
-                            </div>
-                        </div>
-
-                        <div class="kts-form-group">
-                            <label for="reg_address" class="kts-form-label">Current Address</label>
-                            <textarea id="reg_address" name="address" class="kts-textarea" placeholder="Enter your complete current address" maxlength="300">{{ old('address') }}</textarea>
                         </div>
                     </div>
 
-                    <!-- Section 5: How Did You Hear About Us? -->
+                    <!-- Section 5: Reference Details -->
                     <div class="kts-reg-block">
                         <div class="kts-reg-block-head">
                             <span class="kts-step-num">5</span>
-                            <h2>How Did You Hear About Us?</h2>
+                            <h2>Reference Details</h2>
                         </div>
                         @php $oldHeard = is_array(old('heard_about')) ? old('heard_about') : []; @endphp
-                        <div class="kts-heard-row">
-                            @foreach (['Friend', 'LinkedIn', 'WhatsApp', 'Instagram', 'Facebook', 'YouTube', 'Google', 'Other'] as $sourceOption)
-                                <label class="kts-checkbox-label">
-                                    <input type="checkbox" name="heard_about[]" value="{{ $sourceOption }}" @checked(in_array($sourceOption, $oldHeard, true))>
-                                    <span>{{ $sourceOption }}</span>
+                        <div class="kts-ref-split">
+                            <div class="kts-ref-left">
+                                <div class="kts-sublabel-row">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#085D66" stroke-width="2" aria-hidden="true"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+                                    <span class="kts-form-label">How Did You Hear About Us?</span>
+                                </div>
+                                <div class="kts-heard-row">
+                                    @foreach (['Friend', 'Old Candidate', 'LinkedIn', 'WhatsApp', 'Instagram', 'Facebook', 'YouTube', 'Google', 'Other'] as $sourceOption)
+                                        <label class="kts-checkbox-label">
+                                            <input type="checkbox" name="heard_about[]" value="{{ $sourceOption }}" @checked(in_array($sourceOption, $oldHeard, true))>
+                                            <span>{{ $sourceOption }}</span>
+                                        </label>
+                                    @endforeach
+                                    <input type="text" name="heard_other" value="{{ old('heard_other') }}" class="kts-input kts-input-noicon kts-heard-other" placeholder="Please specify" maxlength="120" aria-label="Please specify other source">
+                                </div>
+                            </div>
+
+                            <div class="kts-ref-right">
+                                <label for="reg_reference_contact" class="kts-sublabel-row">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#085D66" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+                                    <span class="kts-form-label">Reference (Email / Old Candidate)</span>
                                 </label>
-                            @endforeach
-                            <input type="text" name="heard_other" value="{{ old('heard_other') }}" class="kts-input kts-input-noicon kts-heard-other" placeholder="Please specify" maxlength="120" aria-label="Please specify other source">
+                                <input type="text" id="reg_reference_contact" name="reference_contact" value="{{ old('reference_contact') }}" class="kts-input kts-input-noicon @error('reference_contact') is-invalid @enderror" placeholder="Enter reference email or old candidate name (optional)" maxlength="150">
+                                @error('reference_contact') <span class="kts-field-error">{{ $message }}</span> @enderror
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Captcha + Declaration -->
-                    <div class="kts-reg-footer-row">
-                        <div class="kts-reg-captcha-box">
-                            <label for="reg_captcha" class="kts-form-label">Captcha Verification <span class="kts-required-star">*</span></label>
-                            <div class="kts-captcha-row">
-                                <input type="text" id="reg_captcha" name="captcha" class="kts-input kts-input-noicon kts-captcha-input @error('captcha') is-invalid @enderror" placeholder="Enter CAPTCHA" maxlength="5" autocomplete="off" required>
-                                <img src="{{ route('captcha.image') }}" alt="Security Captcha" class="kts-captcha-img" data-captcha-img>
-                                <button type="button" class="kts-captcha-refresh" data-refresh-captcha aria-label="Refresh Captcha" title="Refresh Captcha">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-                                    </svg>
-                                </button>
-                            </div>
-                            @error('captcha') <span class="kts-field-error">{{ $message }}</span> @enderror
+                    <!-- Section 6: Verification & Declaration -->
+                    <div class="kts-reg-block">
+                        <div class="kts-reg-block-head">
+                            <span class="kts-step-num">6</span>
+                            <h2>Verification &amp; Declaration</h2>
                         </div>
+                        <div class="kts-reg-footer-row">
+                            <div class="kts-reg-captcha-box">
+                                <label for="reg_captcha" class="kts-form-label">Captcha Verification <span class="kts-required-star">*</span></label>
+                                <div class="kts-captcha-row">
+                                    <input type="text" id="reg_captcha" name="captcha" class="kts-input kts-input-noicon kts-captcha-input @error('captcha') is-invalid @enderror" placeholder="Enter CAPTCHA" maxlength="5" autocomplete="off" required>
+                                    <img src="{{ route('captcha.image') }}" alt="Security Captcha" class="kts-captcha-img" data-captcha-img>
+                                    <button type="button" class="kts-captcha-refresh" data-refresh-captcha aria-label="Refresh Captcha" title="Refresh Captcha">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                @error('captcha') <span class="kts-field-error">{{ $message }}</span> @enderror
+                            </div>
 
-                        <div class="kts-reg-declaration">
-                            <label class="kts-checkbox-label">
-                                <input type="checkbox" name="declaration" value="1" @checked(old('declaration')) required>
-                                <span>I confirm that the information provided is true and correct to the best of my knowledge. <span class="kts-required-star">*</span></span>
-                            </label>
-                            @error('declaration') <span class="kts-field-error">{{ $message }}</span> @enderror
+                            <div class="kts-reg-declaration">
+                                <label class="kts-checkbox-label">
+                                    <input type="checkbox" name="declaration" value="1" @checked(old('declaration')) required>
+                                    <span>I hereby declare that the information provided above is true and correct to the best of my knowledge. <span class="kts-required-star">*</span></span>
+                                </label>
+                                @error('declaration') <span class="kts-field-error">{{ $message }}</span> @enderror
+                            </div>
                         </div>
                     </div>
 
