@@ -1,5 +1,5 @@
 
-name: Deploy Laravel Website
+name: Laravel Auto Deploy
 
 on:
   push:
@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Deploy to BigRock Hosting
+      - name: Deploy to cPanel
         uses: appleboy/ssh-action@v1.2.2
         with:
           host: ${{ secrets.SSH_HOST }}
@@ -39,15 +39,15 @@ jobs:
             echo "Pulling latest code..."
             git pull --ff-only origin main
 
-            echo "Installing Composer dependencies..."
+            echo "Installing dependencies..."
             /usr/local/bin/php /home2/a17903d5/composer.phar install --no-dev --prefer-dist --optimize-autoloader
 
-            echo "Updating Laravel caches..."
+            echo "Updating Laravel..."
             /usr/local/bin/php artisan optimize:clear
             /usr/local/bin/php artisan config:cache
             /usr/local/bin/php artisan view:cache
 
-            echo "Updating public assets..."
+            echo "Syncing public assets..."
             /bin/rsync -a \
               --exclude='/index.php' \
               --exclude='/.htaccess' \
@@ -55,4 +55,4 @@ jobs:
               --exclude='/storage/' \
               public/ "$WEBROOT/"
 
-            echo "Deployment completed successfully!"
+            echo "Deployment successful!"
