@@ -5,12 +5,13 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreContactRequest;
 use App\Models\ContactMessage;
 use App\Services\CaptchaService;
+use App\Services\PhpMailerService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
 
 class ContactController extends Controller
 {
-    public function store(StoreContactRequest $request, CaptchaService $captchaService): RedirectResponse
+    public function store(StoreContactRequest $request, CaptchaService $captchaService, PhpMailerService $mailer): RedirectResponse
     {
         $validated = $request->validated();
 
@@ -33,6 +34,8 @@ class ContactController extends Controller
         $contact->ip_address = $request->ip();
         $contact->user_agent = mb_substr((string) $request->userAgent(), 0, 255);
         $contact->save();
+
+        $mailer->sendContactNotification($contact);
 
         Log::info('KtsTechAi contact message submitted', [
             'contact_id' => $contact->id,

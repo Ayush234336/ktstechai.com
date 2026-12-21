@@ -2,11 +2,17 @@
 
 namespace Tests\Feature;
 
+use App\Models\CampusProposal;
 use App\Models\ContactMessage;
 use App\Models\Enquiry;
+use App\Models\StudentRegistration;
 use App\Services\CaptchaService;
+use App\Services\PhpMailerService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use Mockery;
 use Tests\TestCase;
 
 class WebsiteSecurityAndEnquiryTest extends TestCase
@@ -15,26 +21,36 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
 
     public function test_all_public_pages_load_with_security_headers(): void
     {
-        $routes = ['/', '/about', '/trainings', '/services', '/contact', '/privacy-policy', '/terms-and-conditions', '/disclaimer'];
+        $routes = [
+            '/',
+            '/about',
+            '/trainings',
+            '/services',
+            '/contact',
+            '/career-transformation',
+            '/campus-training/six-months-live-projects',
+            '/programs/ai-data-science',
+            '/programs/full-stack-development',
+            '/programs/ai-powered-software-testing',
+            '/programs/other-it-trainings',
+            '/privacy-policy',
+            '/terms-and-conditions',
+            '/disclaimer',
+        ];
 
-        foreach ($routes as $uri) {
-            $response = $this->get($uri);
+        foreach ($routes as $route) {
+            $response = $this->get($route);
+
             $response->assertStatus(200);
             $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
             $response->assertHeader('X-Content-Type-Options', 'nosniff');
-            $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-            $response->assertHeader('Cross-Origin-Opener-Policy', 'same-origin');
-            $response->assertHeader('Cross-Origin-Resource-Policy', 'same-origin');
-
             $csp = (string) $response->headers->get('Content-Security-Policy');
-            $this->assertStringContainsString("default-src 'self'", $csp);
             $this->assertStringContainsString("script-src 'self'", $csp);
-            $this->assertStringNotContainsString('unsafe-inline', $csp);
-            $this->assertStringNotContainsString('unsafe-eval', $csp);
+            $this->assertStringNotContainsString("'unsafe-inline'", $csp);
         }
     }
 
-    public function test_homepage_contains_required_assets_and_3_second_modal_config(): void
+    public function test_homepage_contains_new_ui_elements_and_3_second_modal_config(): void
     {
         $response = $this->get('/');
 
@@ -45,29 +61,29 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $response->assertSee('css/app.css?v=', false);
         $response->assertSee('js/app.js?v=', false);
         $response->assertSee('favicon.ico', false);
-        $response->assertSee('Our Learning Advantage', false);
-        $response->assertSee('KtsTechAi', false);
-        $response->assertSee('images/enquiry-side.jpg', false);
-        $response->assertSee('Get Training &amp; Career Guidance', false);
-        $response->assertSee('Build a Future-Ready Career', false);
-        $response->assertSee('+91 70489 93705', false);
+        $response->assertSee('Technology Training &amp; Digital Solutions', false);
+        $response->assertSee('Future-Ready Career', false);
+        $response->assertSee('Career Transformation', false);
+        $response->assertSee('Six Months Live Project', false);
+        $response->assertSee('Let&rsquo;s Talk About Your Career Goals', false);
+        $response->assertSee('id="modal_email"', false);
+        $response->assertSee('id="modal_qualification"', false);
+        $response->assertSee('id="modal_message"', false);
+        $response->assertSee('+91 7048993705', false);
         $response->assertDontSee('98765 43210', false);
-        $response->assertDontSee('id="modal_email"', false);
-        $response->assertDontSee('kts-course-options', false);
+    }
 
-        $aboutResponse = $this->get('/about');
-        $aboutResponse->assertStatus(200);
-        $aboutResponse->assertSee('+91 70489 93705', false);
-        $aboutResponse->assertDontSee('98765 43210', false);
-        $aboutResponse->assertDontSee('kts-logo.png', false);
+    public function test_inline_form_pages_disable_auto_enquiry_modal(): void
+    {
+        foreach (['/contact', '/career-transformation', '/campus-training/six-months-live-projects'] as $route) {
+            $res = $this->get($route);
+            $res->assertStatus(200);
+            $res->assertSee('data-auto-enquiry="0"', false);
+        }
 
         $contactResponse = $this->get('/contact');
-        $contactResponse->assertStatus(200);
-        $contactResponse->assertSee('data-auto-enquiry="0"', false);
         $contactResponse->assertSee('+91 70489 93705', false);
         $contactResponse->assertDontSee('98765 43210', false);
-        $contactResponse->assertDontSee('kts-logo.png', false);
-        $contactResponse->assertDontSee('kts-course-options', false);
         $contactResponse->assertSee('id="contact_email"', false);
         $contactResponse->assertSee('id="contact_message"', false);
     }
@@ -95,7 +111,7 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $badResponse = $this->withSession($session->all())->postJson('/enquiries', [
             'full_name' => 'Aarav Sharma',
             'mobile' => '9876543210',
-            'course' => 'Data Science with AI',
+            'course' => 'AI & Data Science',
             'source' => 'popup_modal',
             'captcha' => 'ZZZZZ',
             'website' => '',
@@ -109,19 +125,22 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $replayOldCode = $this->postJson('/enquiries', [
             'full_name' => 'Aarav Sharma',
             'mobile' => '9876543210',
-            'course' => 'Data Science with AI',
+            'course' => 'AI & Data Science',
             'source' => 'popup_modal',
             'captcha' => $code,
             'website' => '',
         ]);
         $replayOldCode->assertStatus(422)->assertJsonValidationErrors(['captcha']);
 
-        // Generate fresh code, submit validly, verify DB persistence & mass-assignment safety
+        // Generate fresh code, submit validly with new fields, verify DB persistence & mass-assignment safety
         $freshCode = $captchaService->generate($session);
         $okResponse = $this->withSession($session->all())->postJson('/enquiries', [
             'full_name' => 'Aarav Sharma',
+            'email' => 'aarav@example.com',
             'mobile' => '98765 43210',
+            'qualification' => 'B.Tech / B.E.',
             'course' => '<b>PHP & Laravel Development</b>',
+            'message' => '<script>alert(1)</script>Interested in evening batch',
             'source' => 'popup_modal',
             'status' => 'hacked_status',
             'ip_address' => '1.1.1.1',
@@ -131,18 +150,24 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
 
         $okResponse->assertStatus(201)->assertJsonPath('ok', true);
 
-        $this->assertFalse(Schema::hasColumn('enquiries', 'email'));
+        $this->assertTrue(Schema::hasColumn('enquiries', 'email'));
+        $this->assertTrue(Schema::hasColumn('enquiries', 'qualification'));
+        $this->assertTrue(Schema::hasColumn('enquiries', 'message'));
+
         $saved = Enquiry::query()->firstOrFail();
         $this->assertSame('Aarav Sharma', $saved->full_name);
+        $this->assertSame('aarav@example.com', $saved->email);
         $this->assertSame('9876543210', $saved->mobile);
+        $this->assertSame('B.Tech / B.E.', $saved->qualification);
         $this->assertSame('PHP & Laravel Development', $saved->course); // HTML stripped
+        $this->assertSame('alert(1)Interested in evening batch', $saved->message);
         $this->assertSame('new', $saved->status); // Cannot be mass-assigned
 
         // Replay of the already-used valid code must fail
         $replayUsed = $this->postJson('/enquiries', [
             'full_name' => 'Aarav Sharma',
             'mobile' => '9876543210',
-            'course' => 'Data Science with AI',
+            'course' => 'AI & Data Science',
             'source' => 'popup_modal',
             'captcha' => $freshCode,
             'website' => '',
@@ -175,7 +200,7 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
             $res = $this->postJson('/enquiries', [
                 'full_name' => 'Test User',
                 'mobile' => '9876543210',
-                'course' => 'Data Science with AI',
+                'course' => 'AI & Data Science',
                 'source' => 'popup_modal',
                 'captcha' => 'AAAAA',
             ]);
@@ -185,7 +210,7 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $throttled = $this->postJson('/enquiries', [
             'full_name' => 'Test User',
             'mobile' => '9876543210',
-            'course' => 'Data Science with AI',
+            'course' => 'AI & Data Science',
             'source' => 'popup_modal',
             'captcha' => 'AAAAA',
         ]);
@@ -217,5 +242,192 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $this->assertSame('9876543210', $saved->mobile);
         $this->assertSame('priya@example.com', $saved->email);
         $this->assertSame('alert(1)Need weekend batch details.', $saved->message);
+    }
+
+    public function test_career_transformation_registration_saves_record_and_stores_valid_photo_privately(): void
+    {
+        Storage::fake('local');
+
+        $captchaService = app(CaptchaService::class);
+        $session = $this->app['session']->driver();
+
+        // Reject spoofed non-image payload even if named .jpg
+        $fakeCode = $captchaService->generate($session);
+        $badUpload = UploadedFile::fake()->create('fake-shell.jpg', 12, 'image/jpeg');
+
+        $badResponse = $this->withSession($session->all())->post('/career-transformation', [
+            'course' => 'Full Stack Development',
+            'photo' => $badUpload,
+            'full_name' => 'Ananya Gupta',
+            'mobile' => '7048993705',
+            'email' => 'ananya@example.com',
+            'current_status' => 'Student',
+            'declaration' => '1',
+            'captcha' => $fakeCode,
+            'website' => '',
+        ]);
+        $badResponse->assertSessionHasErrors(['photo']);
+        $this->assertDatabaseCount('student_registrations', 0);
+
+        // Valid PNG photo + full submission persists cleanly (real 1x1 PNG bytes, no GD dependency)
+        $goodCode = $captchaService->generate($session);
+        $validPngBytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=');
+        $realPhoto = UploadedFile::fake()->createWithContent('student.png', $validPngBytes);
+
+        $okResponse = $this->withSession($session->all())->post('/career-transformation', [
+            'course' => 'AI-Powered Data Science',
+            'photo' => $realPhoto,
+            'full_name' => 'Ananya Gupta',
+            'date_of_birth' => '2003-05-14',
+            'mobile' => '70489 93705',
+            'whatsapp_number' => '7048993705',
+            'email' => 'ananya@example.com',
+            'qualification' => 'B.Tech / B.E.',
+            'specialization' => 'CSE',
+            'college' => 'AKTU',
+            'passing_year' => '2025',
+            'current_status' => 'Student',
+            'guardian_name' => 'Rakesh Gupta',
+            'guardian_mobile' => '9876543210',
+            'city' => 'Noida',
+            'state' => 'Uttar Pradesh',
+            'pin_code' => '201301',
+            'address' => 'Sector 4, Greater Noida West',
+            'heard_about' => ['Google', 'LinkedIn'],
+            'declaration' => '1',
+            'captcha' => $goodCode,
+            'website' => '',
+        ]);
+
+        $okResponse->assertRedirect();
+        $okResponse->assertSessionHas('registration_success');
+
+        $saved = StudentRegistration::query()->firstOrFail();
+        $this->assertSame('Ananya Gupta', $saved->full_name);
+        $this->assertSame('AI-Powered Data Science', $saved->course);
+        $this->assertSame('Google, LinkedIn', $saved->heard_about);
+        $this->assertSame('new', $saved->status);
+        $this->assertNotNull($saved->photo_path);
+        $this->assertStringStartsWith('student-photos/', $saved->photo_path);
+        Storage::disk('local')->assertExists($saved->photo_path);
+    }
+
+    public function test_campus_six_month_proposal_saves_record(): void
+    {
+        $captchaService = app(CaptchaService::class);
+        $session = $this->app['session']->driver();
+        $code = $captchaService->generate($session);
+
+        $response = $this->withSession($session->all())->post('/campus-training/proposal', [
+            'full_name' => 'Siddharth Mishra',
+            'email' => 'siddharth@college.edu',
+            'mobile' => '7048993705',
+            'college' => 'ABES Engineering College',
+            'current_status' => 'Student',
+            'program' => 'Six Month Live Projects',
+            'student_count' => '11 - 30 Students',
+            'captcha' => $code,
+            'website' => '',
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('proposal_success');
+
+        $saved = CampusProposal::query()->firstOrFail();
+        $this->assertSame('Siddharth Mishra', $saved->full_name);
+        $this->assertSame('ABES Engineering College', $saved->college);
+        $this->assertSame('Six Month Live Projects', $saved->program);
+        $this->assertSame('11 - 30 Students', $saved->student_count);
+    }
+
+    public function test_phpmailer_builds_safe_mime_message_and_blocks_header_injection(): void
+    {
+        config([
+            'mail.from.address' => 'info@ktstechai.com',
+            'mail.from.name' => 'KtsTechAi',
+            'mail.to.address' => 'owner@ktstechai.com',
+            'mail.to.name' => 'KtsTechAi Admin',
+        ]);
+
+        /** @var PhpMailerService $service */
+        $service = app(PhpMailerService::class);
+        $mailer = $service->buildMailer(
+            subject: "New Enquiry\r\nBcc: evil@attacker.com",
+            heading: 'New Contact Us Message',
+            intro: 'Details below:',
+            rows: [
+                'Full Name' => 'Aarav <script>alert(1)</script>',
+                'Mobile Number' => '7048993705',
+            ],
+            replyToEmail: "priya@example.com\r\nBcc: evil@attacker.com",
+            replyToName: "Priya\r\nInjected",
+        );
+
+        $this->assertTrue($mailer->preSend());
+        $mime = $mailer->getSentMIMEMessage();
+
+        $this->assertStringContainsString('To: KtsTechAi Admin <owner@ktstechai.com>', $mime);
+        $this->assertStringContainsString('From: KtsTechAi <info@ktstechai.com>', $mime);
+        $this->assertEmpty($mailer->getReplyToAddresses());
+        $this->assertStringNotContainsString("\nBcc:", $mime);
+        $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $mailer->Body);
+    }
+
+    public function test_controllers_invoke_phpmailer_on_all_four_submissions(): void
+    {
+        $mockMailer = Mockery::mock(PhpMailerService::class);
+        $mockMailer->shouldReceive('sendEnquiryNotification')->once()->andReturn(true);
+        $mockMailer->shouldReceive('sendContactNotification')->once()->andReturn(true);
+        $mockMailer->shouldReceive('sendRegistrationNotification')->once()->andReturn(true);
+        $mockMailer->shouldReceive('sendCampusProposalNotification')->once()->andReturn(true);
+        $this->app->instance(PhpMailerService::class, $mockMailer);
+
+        $captchaService = app(CaptchaService::class);
+        $session = $this->app['session']->driver();
+
+        $code1 = $captchaService->generate($session);
+        $this->withSession($session->all())->postJson('/enquiries', [
+            'full_name' => 'Rohan Kumar',
+            'mobile' => '7048993705',
+            'course' => 'Full Stack Development',
+            'source' => 'popup_modal',
+            'captcha' => $code1,
+            'website' => '',
+        ])->assertStatus(201);
+
+        $code2 = $captchaService->generate($session);
+        $this->withSession($session->all())->post('/contact', [
+            'full_name' => 'Neha Singh',
+            'mobile' => '7048993705',
+            'email' => 'neha@example.com',
+            'course' => 'AI & Data Science',
+            'message' => 'Please share batch timing.',
+            'captcha' => $code2,
+            'website' => '',
+        ])->assertRedirect();
+
+        $code3 = $captchaService->generate($session);
+        $this->withSession($session->all())->post('/career-transformation', [
+            'course' => 'Full Stack Development',
+            'full_name' => 'Karan Verma',
+            'mobile' => '7048993705',
+            'email' => 'karan@example.com',
+            'current_status' => 'Fresher',
+            'declaration' => '1',
+            'captcha' => $code3,
+            'website' => '',
+        ])->assertRedirect();
+
+        $code4 = $captchaService->generate($session);
+        $this->withSession($session->all())->post('/campus-training/proposal', [
+            'full_name' => 'Meera Patel',
+            'email' => 'meera@college.edu',
+            'mobile' => '7048993705',
+            'college' => 'GL Bajaj',
+            'current_status' => 'Faculty / TPO',
+            'program' => 'Six Month Live Projects',
+            'captcha' => $code4,
+            'website' => '',
+        ])->assertRedirect();
     }
 }

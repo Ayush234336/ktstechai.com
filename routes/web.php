@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\CampusTrainingController;
 use App\Http\Controllers\CaptchaController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\StudentRegistrationController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home'])->name('home');
@@ -12,10 +14,30 @@ Route::get('/trainings', [PageController::class, 'trainings'])->name('trainings'
 Route::get('/services', [PageController::class, 'services'])->name('services');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 
+// Dedicated Program Pages
+Route::get('/programs/ai-data-science', [PageController::class, 'aiDataScience'])->name('programs.ai-data-science');
+Route::get('/programs/full-stack-development', [PageController::class, 'fullStack'])->name('programs.full-stack');
+Route::get('/programs/ai-powered-software-testing', [PageController::class, 'aiTesting'])->name('programs.ai-testing');
+Route::get('/programs/other-it-trainings', [PageController::class, 'otherIt'])->name('programs.other-it');
+
+// Campus Training -> Six Month Live Projects
+Route::get('/campus-training/six-months-live-projects', [CampusTrainingController::class, 'sixMonths'])->name('campus.six-months');
+Route::post('/campus-training/proposal', [CampusTrainingController::class, 'storeProposal'])
+    ->middleware('throttle:enquiry')
+    ->name('campus.proposal.store');
+
+// Career Transformation Program -> Student Registration Form
+Route::get('/career-transformation', [StudentRegistrationController::class, 'create'])->name('career.registration');
+Route::post('/career-transformation', [StudentRegistrationController::class, 'store'])
+    ->middleware('throttle:enquiry')
+    ->name('career.registration.store');
+
+// Legal Pages
 Route::get('/privacy-policy', [PageController::class, 'privacy'])->name('privacy');
 Route::get('/terms-and-conditions', [PageController::class, 'terms'])->name('terms');
 Route::get('/disclaimer', [PageController::class, 'disclaimer'])->name('disclaimer');
 
+// Security Captcha & Public Form Endpoints
 Route::get('/captcha/image', [CaptchaController::class, 'image'])
     ->middleware('throttle:captcha')
     ->name('captcha.image');

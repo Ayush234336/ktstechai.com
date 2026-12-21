@@ -16,10 +16,28 @@ class StoreEnquiryRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $email = $this->cleanString($this->input('email'));
+        if ($email === '') {
+            $email = null;
+        }
+
+        $qualification = $this->cleanString($this->input('qualification'));
+        if ($qualification === '') {
+            $qualification = null;
+        }
+
+        $message = $this->cleanString($this->input('message'));
+        if ($message === '') {
+            $message = null;
+        }
+
         $this->merge([
             'full_name' => $this->cleanString($this->input('full_name')),
             'mobile' => $this->cleanMobile($this->input('mobile')),
+            'email' => $email,
+            'qualification' => $qualification,
             'course' => $this->cleanString($this->input('course')),
+            'message' => $message,
             'captcha' => strtoupper((string) $this->cleanString($this->input('captcha'))),
             'source' => $this->cleanString($this->input('source')) ?: 'popup_modal',
         ]);
@@ -31,6 +49,9 @@ class StoreEnquiryRequest extends FormRequest
     public function rules(): array
     {
         return array_merge($this->baseSubmissionRules(), [
+            'email' => ['nullable', 'string', 'email:rfc', 'max:150'],
+            'qualification' => ['nullable', 'string', 'max:100'],
+            'message' => ['nullable', 'string', 'max:1000'],
             'source' => ['required', 'string', 'in:popup_modal,contact_page'],
         ]);
     }
@@ -40,6 +61,8 @@ class StoreEnquiryRequest extends FormRequest
      */
     public function messages(): array
     {
-        return $this->baseSubmissionMessages();
+        return array_merge($this->baseSubmissionMessages(), [
+            'email.email' => 'Please enter a valid email address.',
+        ]);
     }
 }

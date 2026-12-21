@@ -7,7 +7,7 @@
         <div class="kts-container">
             <h1>Technology &amp; Software Services</h1>
             <p>
-                End-to-end engineering, cloud modernization, and AI automation tailored for growing organizations.
+                End-to-end engineering, mobile apps, cloud modernization, digital marketing, and AI automation tailored for growing organizations.
             </p>
         </div>
     </section>
@@ -17,17 +17,17 @@
             <div class="kts-card-grid-3">
                 <article id="web-apps" class="kts-surface-card">
                     <span class="kts-tag-pill">Web Engineering</span>
-                    <h2 class="kts-modal-title">Web Application Development</h2>
+                    <h2 class="kts-modal-title">Custom Software &amp; Web Apps</h2>
                     <p class="kts-text-muted">
-                        Fast, responsive, security-audited portals, dashboards, and SaaS web platforms built with Laravel and modern frontend stacks.
+                        Fast, responsive, security-audited portals, CRM/ERP dashboards, and SaaS web platforms built with Laravel and modern frontend stacks.
                     </p>
                 </article>
 
                 <article id="custom-software" class="kts-surface-card">
-                    <span class="kts-tag-pill">Bespoke Systems</span>
-                    <h2 class="kts-modal-title">Custom Software Development</h2>
+                    <span class="kts-tag-pill">Mobile Apps</span>
+                    <h2 class="kts-modal-title">Mobile App Development</h2>
                     <p class="kts-text-muted">
-                        Tailored CRM, ERP, booking, and internal operational tools engineered around your exact business workflows.
+                        Android &amp; iOS mobile applications engineered for smooth UX, secure API sync, and high performance.
                     </p>
                 </article>
 
@@ -41,26 +41,27 @@
 
                 <article id="automation-ai" class="kts-surface-card">
                     <span class="kts-tag-pill">Intelligent Workflows</span>
-                    <h2 class="kts-modal-title">Automation &amp; AI Solutions</h2>
+                    <h2 class="kts-modal-title">AI Services &amp; Automation</h2>
                     <p class="kts-text-muted">
                         AI chatbots, intelligent document extraction, automated QA pipelines, and data analytics integrations.
                     </p>
                 </article>
 
-                <article id="consulting" class="kts-surface-card">
-                    <span class="kts-tag-pill">Advisory</span>
-                    <h2 class="kts-modal-title">IT Consulting &amp; Support</h2>
+                <article id="digital-marketing" class="kts-surface-card">
+                    <span class="kts-tag-pill">Growth &amp; Brand</span>
+                    <h2 class="kts-modal-title">Digital Marketing</h2>
                     <p class="kts-text-muted">
-                        Architecture reviews, OWASP security audits, performance tuning, and dedicated technical support retainers.
+                        SEO, performance campaigns, social growth, and conversion optimization tailored for measurable brand visibility.
                     </p>
                 </article>
 
-                <article class="kts-info-card">
+                <article id="consulting" class="kts-info-card">
+                    <span class="kts-tag-pill">Customer Engagement</span>
                     <h2>Have a Project in Mind?</h2>
                     <p>
                         Discuss your technical roadmap with our engineering team and get an actionable delivery plan.
                     </p>
-                    <button type="button" class="kts-btn-primary" data-open-enquiry data-course="Web Application Development">Request Consultation</button>
+                    <button type="button" class="kts-btn-cta-white" data-open-enquiry>Request Consultation &rarr;</button>
                 </article>
             </div>
         </div>

@@ -1,6 +1,9 @@
 document.addEventListener('DOMContentLoaded', () => {
     const mobileToggle = document.getElementById('mobileNavToggle');
     const primaryNav = document.getElementById('primaryNav');
+    const campusDropdown = document.getElementById('campusDropdown');
+    const campusMenuBtn = document.getElementById('campusMenuBtn');
+
     const modal = document.getElementById('enquiryModal');
     const closeBtn = document.getElementById('closeEnquiryModal');
     const modalForm = document.getElementById('modalEnquiryForm');
@@ -10,6 +13,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalCourseInput = document.getElementById('modal_course');
     const modalCaptchaInput = document.getElementById('modal_captcha');
     const modalCaptchaImg = document.getElementById('modalCaptchaImg');
+
+    const photoInput = document.getElementById('reg_photo');
+    const photoPreview = document.getElementById('regPhotoPreview');
+    const photoPlaceholder = document.getElementById('regPhotoPlaceholder');
 
     const captchaBaseUrl = document.body.dataset.captchaUrl || '/captcha/image';
     const shouldAutoOpen = document.body.dataset.autoEnquiry === '1';
@@ -46,7 +53,27 @@ document.addEventListener('DOMContentLoaded', () => {
             link.addEventListener('click', () => {
                 primaryNav.classList.remove('is-open');
                 mobileToggle.setAttribute('aria-expanded', 'false');
+                if (campusDropdown && campusMenuBtn) {
+                    campusDropdown.classList.remove('is-open');
+                    campusMenuBtn.setAttribute('aria-expanded', 'false');
+                }
             });
+        });
+    }
+
+    // Campus Training Mega Dropdown
+    if (campusDropdown && campusMenuBtn) {
+        campusMenuBtn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const isOpen = campusDropdown.classList.toggle('is-open');
+            campusMenuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+
+        document.addEventListener('click', (event) => {
+            if (campusDropdown.classList.contains('is-open') && !campusDropdown.contains(event.target)) {
+                campusDropdown.classList.remove('is-open');
+                campusMenuBtn.setAttribute('aria-expanded', 'false');
+            }
         });
     }
 
@@ -133,7 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Bind all "Enquire Now" buttons across header, homepage, trainings, services
+    // Bind all modal enquiry triggers
     document.querySelectorAll('[data-open-enquiry]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const course = btn.getAttribute('data-course') || '';
@@ -154,8 +181,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && modal && modal.classList.contains('is-open')) {
-            closeEnquiryModal();
+        if (event.key === 'Escape') {
+            if (modal && modal.classList.contains('is-open')) {
+                closeEnquiryModal();
+            }
+            if (campusDropdown && campusDropdown.classList.contains('is-open') && campusMenuBtn) {
+                campusDropdown.classList.remove('is-open');
+                campusMenuBtn.setAttribute('aria-expanded', 'false');
+            }
         }
     });
 
@@ -173,10 +206,16 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Normalize mobile digits only on input
-    document.querySelectorAll('input[name="mobile"]').forEach((input) => {
+    // Normalize 10-digit numeric fields on input
+    document.querySelectorAll('input[name="mobile"], input[name="whatsapp_number"], input[name="guardian_mobile"]').forEach((input) => {
         input.addEventListener('input', () => {
             input.value = input.value.replace(/\D/g, '').slice(0, 10);
+        });
+    });
+
+    document.querySelectorAll('input[name="pin_code"]').forEach((input) => {
+        input.addEventListener('input', () => {
+            input.value = input.value.replace(/\D/g, '').slice(0, 6);
         });
     });
 
@@ -186,6 +225,32 @@ document.addEventListener('DOMContentLoaded', () => {
             input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
         });
     });
+
+    // Student Photo live preview on Career Transformation registration form
+    if (photoInput && photoPreview && photoPlaceholder) {
+        photoInput.addEventListener('change', () => {
+            const file = photoInput.files && photoInput.files[0];
+            if (!file) {
+                photoPreview.src = '';
+                photoPreview.classList.add('is-hidden');
+                photoPlaceholder.classList.remove('is-hidden');
+                return;
+            }
+            if (!['image/jpeg', 'image/png'].includes(file.type)) {
+                photoInput.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                if (e.target && typeof e.target.result === 'string') {
+                    photoPreview.src = e.target.result;
+                    photoPreview.classList.remove('is-hidden');
+                    photoPlaceholder.classList.add('is-hidden');
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+    }
 
     // AJAX submission for the popup Enquiry Form
     if (modalForm) {

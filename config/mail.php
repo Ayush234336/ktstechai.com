@@ -115,4 +115,25 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Admin Recipient & PHPMailer SMTP Settings
+    |--------------------------------------------------------------------------
+    */
+
+    'to' => [
+        'address' => env('MAIL_TO_ADDRESS', env('MAIL_FROM_ADDRESS', 'info@ktstechai.com')),
+        'name' => env('MAIL_TO_NAME', env('APP_NAME', 'KtsTechAi')),
+    ],
+
+    'phpmailer' => [
+        'enabled' => filter_var(env('PHPMAILER_ENABLED', false), FILTER_VALIDATE_BOOL),
+        'host' => env('MAIL_HOST', 'smtp.gmail.com'),
+        'port' => (int) env('MAIL_PORT', 587),
+        'encryption' => env('MAIL_ENCRYPTION', 'tls'),
+        'username' => env('MAIL_USERNAME'),
+        'password' => env('MAIL_PASSWORD'),
+        'timeout' => (int) env('MAIL_TIMEOUT', 10),
+    ],
+
 ];

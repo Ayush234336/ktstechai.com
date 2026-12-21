@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="@yield('meta_description', 'KtsTechAi - Empowering learners and professionals with industry-relevant training and technology solutions in AI, Data Science, Full Stack Development, PHP & Laravel.')">
-    <title>@yield('title', 'KtsTechAi | AI, Data Science & Software Development Training')</title>
+    <meta name="description" content="@yield('meta_description', 'KtsTechAi - Technology Training & Digital Solutions for a Future-Ready Career in AI, Data Science, Full Stack Development & AI-Powered Testing.')">
+    <title>@yield('title', 'KtsTechAi | Technology Training & Digital Solutions')</title>
 
     <!-- Brand Favicon -->
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
@@ -19,7 +19,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
 </head>
-<body data-auto-enquiry="{{ request()->routeIs('contact') ? '0' : '1' }}" data-enquiry-delay="3000" data-captcha-url="{{ route('captcha.image') }}">
+<body
+    data-auto-enquiry="{{ request()->routeIs(['contact', 'career.registration', 'campus.six-months']) ? '0' : '1' }}"
+    data-enquiry-delay="3000"
+    data-captcha-url="{{ route('captcha.image') }}"
+>
     @include('partials.header')
 
     <main id="main-content">

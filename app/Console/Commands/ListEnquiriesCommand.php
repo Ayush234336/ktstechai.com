@@ -18,7 +18,7 @@ class ListEnquiriesCommand extends Command
         $enquiries = Enquiry::query()
             ->latest('id')
             ->limit($limit)
-            ->get(['id', 'full_name', 'mobile', 'course', 'source', 'status', 'created_at']);
+            ->get(['id', 'full_name', 'mobile', 'email', 'qualification', 'course', 'source', 'status', 'created_at']);
 
         if ($enquiries->isEmpty()) {
             $this->info('No enquiries recorded yet.');
@@ -27,11 +27,13 @@ class ListEnquiriesCommand extends Command
         }
 
         $this->table(
-            ['ID', 'Full Name', 'Mobile', 'Course', 'Source', 'Status', 'Submitted At'],
+            ['ID', 'Full Name', 'Mobile', 'Email', 'Qualification', 'Course', 'Source', 'Status', 'Submitted At'],
             $enquiries->map(fn (Enquiry $e) => [
                 $e->id,
                 $e->full_name,
                 $e->mobile,
+                $e->email ?? '-',
+                $e->qualification ?? '-',
                 $e->course,
                 $e->source,
                 $e->status,

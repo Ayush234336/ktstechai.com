@@ -5,13 +5,14 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreEnquiryRequest;
 use App\Models\Enquiry;
 use App\Services\CaptchaService;
+use App\Services\PhpMailerService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
 
 class EnquiryController extends Controller
 {
-    public function store(StoreEnquiryRequest $request, CaptchaService $captchaService): JsonResponse|RedirectResponse
+    public function store(StoreEnquiryRequest $request, CaptchaService $captchaService, PhpMailerService $mailer): JsonResponse|RedirectResponse
     {
         $validated = $request->validated();
 
@@ -34,7 +35,10 @@ class EnquiryController extends Controller
         $enquiry = new Enquiry([
             'full_name' => $validated['full_name'],
             'mobile' => $validated['mobile'],
+            'email' => $validated['email'] ?? null,
+            'qualification' => $validated['qualification'] ?? null,
             'course' => $validated['course'],
+            'message' => $validated['message'] ?? null,
             'source' => $validated['source'],
         ]);
 
@@ -44,7 +48,8 @@ class EnquiryController extends Controller
         $enquiry->user_agent = mb_substr((string) $request->userAgent(), 0, 255);
         $enquiry->save();
 
-        // Regenerate session ID subtly or leave intact; log non-PII operational summary
+        $mailer->sendEnquiryNotification($enquiry);
+
         Log::info('KtsTechAi enquiry submitted', [
             'enquiry_id' => $enquiry->id,
             'source' => $enquiry->source,
