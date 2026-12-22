@@ -270,7 +270,16 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
             'captcha' => $badCode,
             'website' => '',
         ]);
-        $badResponse->assertSessionHasErrors(['preferred_training_mode', 'current_status']);
+        $badResponse->assertSessionHasErrors([
+            'preferred_training_mode',
+            'qualification',
+            'specialization',
+            'college',
+            'passing_year',
+            'current_status',
+            'guardian_name',
+            'guardian_mobile',
+        ]);
         $this->assertDatabaseCount('student_registrations', 0);
 
         // Full v3 submission persists cleanly with zero photo upload
@@ -394,7 +403,13 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
             'full_name' => 'Aarav Patel',
             'mobile' => '9876543210',
             'email' => 'Aarav.Patel@Example.com',
+            'qualification' => 'B.Tech / B.E.',
+            'specialization' => 'CSE',
+            'college' => 'AKTU',
+            'passing_year' => '2025',
             'current_status' => 'Student',
+            'guardian_name' => 'Suresh Patel',
+            'guardian_mobile' => '9123456780',
             'current_street_address' => 'Sector 4, Greater Noida West',
             'current_city' => 'Noida',
             'current_state' => 'Uttar Pradesh',
@@ -619,6 +634,9 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
             'mobile' => '7048993705',
             'email' => 'karan@example.com',
             'qualification' => 'BCA / MCA',
+            'specialization' => 'Computer Science',
+            'college' => 'GL Bajaj',
+            'passing_year' => '2025',
             'current_status' => 'Fresher',
             'guardian_name' => 'Rajesh Verma',
             'guardian_mobile' => '9876543210',
