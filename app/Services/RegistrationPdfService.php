@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\StudentRegistration;
-use Illuminate\Support\Facades\Storage;
 
 class RegistrationPdfService
 {
@@ -11,20 +10,11 @@ class RegistrationPdfService
     private const PAGE_HEIGHT = 841.89;
     private const MARGIN_X = 36.0;
     private const CONTENT_WIDTH = 523.28;
-    private const LABEL_COL_WIDTH = 165.0;
-    private const VALUE_COL_WIDTH = 358.28;
-    private const BOTTOM_LIMIT = 782.0;
 
     /**
-     * Build structured registration metadata & sections shared by HTML view and PDF export.
+     * Build structured registration data matching the exact 1-page Student Registration Record PDF & View.
      *
-     * @return array{
-     *     reference_code: string,
-     *     submission_date: string,
-     *     selected_program: string,
-     *     has_photo: bool,
-     *     sections: list<array{title: string, rows: list<array{label: string, value: string}>}>
-     * }
+     * @return array<string, mixed>
      */
     public function buildRecordData(StudentRegistration $registration): array
     {
@@ -39,83 +29,61 @@ class RegistrationPdfService
             return str_starts_with($number, '+') ? $number : '+91 '.$number;
         };
 
-        $graduationQual = $registration->graduation_qualification ?: ($registration->qualification ?: 'Not specified');
-        $graduationYear = $registration->graduation_passout_year ?: ($registration->passing_year ?: 'Not specified');
+        $dob = $registration->date_of_birth?->format('d F Y') ?? 'Not provided';
 
-        $hasPhoto = $registration->photo_path !== null
-            && $registration->photo_path !== ''
-            && Storage::disk('local')->exists($registration->photo_path);
-
-        $heardAbout = trim(($registration->heard_about ?: 'Not provided').($registration->heard_other ? ' ('.$registration->heard_other.')' : ''));
-
-        $sections = [
-            [
-                'title' => '1. Personal Information',
-                'rows' => [
-                    ['label' => 'Full Name', 'value' => $registration->full_name],
-                    ['label' => 'Date of Birth', 'value' => $registration->date_of_birth?->format('d F Y') ?? 'Not provided'],
-                    ['label' => 'Primary Mobile Number', 'value' => $formatPhone($registration->mobile)],
-                    ['label' => 'WhatsApp Number', 'value' => $formatPhone($registration->whatsapp_number)],
-                    ['label' => 'Secondary Mobile Number', 'value' => $formatPhone($registration->secondary_mobile)],
-                    ['label' => 'Primary Email Address', 'value' => $registration->email],
-                    ['label' => 'Secondary Email Address', 'value' => $registration->secondary_email ?: 'Not provided'],
-                ],
-            ],
-            [
-                'title' => '2. Educational Details',
-                'rows' => [
-                    ['label' => 'Graduation Qualification', 'value' => $graduationQual],
-                    ['label' => 'Graduation Passing Year', 'value' => $graduationYear],
-                    ['label' => "Master's Qualification", 'value' => $registration->masters_qualification ?: 'Not applicable'],
-                    ['label' => "Master's Passing Year", 'value' => $registration->masters_passout_year ?: 'Not applicable'],
-                ],
-            ],
-            [
-                'title' => '3. Parent / Guardian Details',
-                'rows' => [
-                    ['label' => 'Father Name', 'value' => $registration->father_name ?: 'Not provided'],
-                    ['label' => 'Guardian Name', 'value' => $registration->guardian_name ?: 'Not applicable'],
-                    ['label' => 'Contact Number', 'value' => $formatPhone($registration->guardian_mobile)],
-                    ['label' => 'Relationship', 'value' => $registration->guardian_relationship ?: 'Not specified'],
-                ],
-            ],
-            [
-                'title' => '4. Current Address',
-                'rows' => [
-                    ['label' => 'Street Address', 'value' => $registration->current_street_address ?: ($registration->address ?: 'Not provided')],
-                    ['label' => 'City', 'value' => $registration->current_city ?: ($registration->city ?: 'Not provided')],
-                    ['label' => 'State', 'value' => $registration->current_state ?: ($registration->state ?: 'Not provided')],
-                    ['label' => 'Country', 'value' => $registration->current_country ?: 'India'],
-                    ['label' => 'PIN Code', 'value' => $registration->current_pin_code ?: ($registration->pin_code ?: 'Not provided')],
-                ],
-            ],
-            [
-                'title' => '5. Permanent Address',
-                'rows' => [
-                    ['label' => 'Street Address', 'value' => $registration->permanent_street_address ?: 'Not provided'],
-                    ['label' => 'City', 'value' => $registration->permanent_city ?: 'Not provided'],
-                    ['label' => 'State', 'value' => $registration->permanent_state ?: 'Not provided'],
-                    ['label' => 'Country', 'value' => $registration->permanent_country ?: 'India'],
-                    ['label' => 'PIN Code', 'value' => $registration->permanent_pin_code ?: 'Not provided'],
-                ],
-            ],
-            [
-                'title' => '6. Reference Information',
-                'rows' => [
-                    ['label' => 'How Did You Hear About Us?', 'value' => $heardAbout],
-                    ['label' => 'Reference / Old Candidate Details', 'value' => $registration->reference_contact ?: 'Not provided'],
-                    ['label' => 'Student Photo', 'value' => $hasPhoto ? 'Uploaded by student' : 'Not uploaded'],
-                    ['label' => 'Declaration', 'value' => 'Student confirmed that the information submitted is accurate.'],
-                ],
-            ],
-        ];
+        $heardParts = [];
+        if ($registration->heard_about !== null && trim($registration->heard_about) !== '') {
+            foreach (explode(',', $registration->heard_about) as $item) {
+                $clean = trim($item);
+                if ($clean !== '') {
+                    $heardParts[] = $clean;
+                }
+            }
+        }
+        if ($registration->heard_other !== null && trim($registration->heard_other) !== '') {
+            $heardParts[] = trim($registration->heard_other);
+        }
 
         return [
             'reference_code' => 'KTS-'.$istTime->format('Y').'-'.str_pad((string) $registration->id, 4, '0', STR_PAD_LEFT),
             'submission_date' => $istTime->format('d F Y, h:i A').' IST',
             'selected_program' => $registration->course,
-            'has_photo' => $hasPhoto,
-            'sections' => $sections,
+            'preferred_training_mode' => $registration->preferred_training_mode ?: 'Not provided',
+            'personal' => [
+                ['label' => 'Full Name', 'value' => $registration->full_name],
+                ['label' => 'Date of Birth', 'value' => $dob],
+                ['label' => 'Primary Mobile', 'value' => $formatPhone($registration->mobile)],
+                ['label' => 'WhatsApp Number', 'value' => $formatPhone($registration->whatsapp_number)],
+                ['label' => 'Email Address', 'value' => $registration->email],
+            ],
+            'educational' => [
+                ['label' => 'Highest Qualification', 'value' => $registration->qualification ?: 'Not provided'],
+                ['label' => 'Specialization / Branch', 'value' => $registration->specialization ?: 'Not provided'],
+                ['label' => 'College / University', 'value' => $registration->college ?: 'Not provided'],
+                ['label' => 'Passing Year', 'value' => $registration->passing_year ?: 'Not provided'],
+                ['label' => 'Current Status', 'value' => $registration->current_status ?: 'Not provided'],
+            ],
+            'guardian' => [
+                'name' => $registration->guardian_name ?: 'Not provided',
+                'mobile' => $formatPhone($registration->guardian_mobile),
+            ],
+            'current_address' => [
+                ['label' => 'Street Address', 'value' => $registration->current_street_address ?: ($registration->address ?: 'Not provided')],
+                ['label' => 'City', 'value' => $registration->current_city ?: ($registration->city ?: 'Not provided')],
+                ['label' => 'State', 'value' => $registration->current_state ?: ($registration->state ?: 'Not provided')],
+                ['label' => 'Country', 'value' => $registration->current_country ?: 'India'],
+                ['label' => 'PIN Code', 'value' => $registration->current_pin_code ?: ($registration->pin_code ?: 'Not provided')],
+            ],
+            'permanent_address' => [
+                ['label' => 'Street Address', 'value' => $registration->permanent_street_address ?: 'Not provided'],
+                ['label' => 'City', 'value' => $registration->permanent_city ?: 'Not provided'],
+                ['label' => 'State', 'value' => $registration->permanent_state ?: 'Not provided'],
+                ['label' => 'Country', 'value' => $registration->permanent_country ?: 'India'],
+                ['label' => 'PIN Code', 'value' => $registration->permanent_pin_code ?: 'Not provided'],
+            ],
+            'heard_about_list' => $heardParts !== [] ? $heardParts : ['Not provided'],
+            'reference_name' => $registration->reference_name ?: 'Not provided',
+            'reference_mobile' => $formatPhone($registration->reference_mobile),
         ];
     }
 
@@ -131,19 +99,15 @@ class RegistrationPdfService
     }
 
     /**
-     * Generate binary PDF 1.4 bytes matching the official KtsTechAi Registration Record layout.
+     * Generate binary PDF 1.4 bytes matching the exact 1-page KtsTechAi Registration Record layout.
      */
     public function renderPdf(StudentRegistration $registration): string
     {
         $data = $this->buildRecordData($registration);
-        $jpegPhoto = $this->loadJpegPhoto($registration->photo_path);
+        $stream = '';
 
-        $pages = [''];
-        $pageIdx = 0;
-        $y = 32.0;
-
-        $append = static function (string $cmd) use (&$pages, &$pageIdx): void {
-            $pages[$pageIdx] .= $cmd."\n";
+        $append = static function (string $cmd) use (&$stream): void {
+            $stream .= $cmd."\n";
         };
 
         $toPdfY = static fn (float $topY): float => self::PAGE_HEIGHT - $topY;
@@ -151,7 +115,7 @@ class RegistrationPdfService
         $drawText = function (float $x, float $topY, string $text, float $size, bool $bold, string $rgb) use ($append, $toPdfY): void {
             $font = $bold ? '/F2' : '/F1';
             $append(sprintf(
-                "BT %s %.2f Tf %s rg 1 0 0 1 %.2f %.2f Tm (%s) Tj ET",
+                'BT %s %.2f Tf %s rg 1 0 0 1 %.2f %.2f Tm (%s) Tj ET',
                 $font,
                 $size,
                 $rgb,
@@ -187,138 +151,265 @@ class RegistrationPdfService
             ));
         };
 
-        $newPage = function () use (&$pages, &$pageIdx, &$y): void {
-            $pages[] = '';
-            $pageIdx++;
-            $y = 38.0;
+        $drawSectionBar = function (float $x, float $topY, float $w, float $h, string $title) use ($drawRect, $drawText): void {
+            $drawRect($x, $topY, $w, $h, '0.024 0.306 0.337', null);
+            $drawText($x + 8.0, $topY + 13.5, $title, 9.2, true, '1 1 1');
         };
 
-        // Top Brand Header on Page 1
-        $drawText(self::MARGIN_X, 54.0, 'Kts', 22.0, true, '0.008 0.518 0.780');
-        $drawText(self::MARGIN_X + 35.5, 54.0, 'TechAi', 22.0, true, '0.086 0.639 0.290');
+        // Brand RGB colors
+        $tealBar = '0.024 0.306 0.337';
+        $borderGray = '0.796 0.835 0.882';
+        $inkDark = '0.059 0.090 0.165';
+        $inkMuted = '0.200 0.255 0.333';
+        $inkGray = '0.392 0.455 0.545';
 
-        $rightTitle = 'CAREER TRANSFORMATION PROGRAM';
-        $rightSub = 'Student Registration Record';
-        $drawText(self::MARGIN_X + self::CONTENT_WIDTH - $this->approxWidth($rightTitle, 9.2, true), 44.0, $rightTitle, 9.2, true, '0.118 0.161 0.231');
-        $drawText(self::MARGIN_X + self::CONTENT_WIDTH - $this->approxWidth($rightSub, 8.6, false), 56.5, $rightSub, 8.6, false, '0.278 0.333 0.412');
+        // ------------------------------------------------------------------
+        // 1. Top Brand Header + Title + Registration ID / Submission Line
+        // ------------------------------------------------------------------
+        $drawText(self::MARGIN_X + 128.0, 46.0, 'Kts', 21.0, true, '0.008 0.518 0.780');
+        $drawText(self::MARGIN_X + 162.0, 46.0, 'TechAi', 21.0, true, '0.086 0.639 0.290');
 
-        $drawLine(self::MARGIN_X, 65.0, self::MARGIN_X + self::CONTENT_WIDTH, 65.0, '0.031 0.365 0.400', 1.8);
+        $rightHeader = 'CAREER TRANSFORMATION PROGRAM';
+        $drawText(self::MARGIN_X + self::CONTENT_WIDTH - $this->approxWidth($rightHeader, 8.8, true), 40.0, $rightHeader, 8.8, true, $tealBar);
 
-        // Dark Teal Banner
-        $y = 75.0;
-        $drawRect(self::MARGIN_X, $y, self::CONTENT_WIDTH, 26.0, '0.024 0.306 0.337', null);
-        $drawText(self::MARGIN_X + 12.0, $y + 17.5, 'STUDENT REGISTRATION DETAILS', 12.5, true, '1 1 1');
-        $y += 32.0;
+        $drawText(self::MARGIN_X, 74.0, 'STUDENT REGISTRATION RECORD', 13.5, true, $inkDark);
+        $metaLine = 'Registration ID: '.$data['reference_code'].' | Submission: '.$data['submission_date'];
+        $drawText(self::MARGIN_X, 88.0, $metaLine, 8.2, false, $inkGray);
+        $drawLine(self::MARGIN_X, 95.0, self::MARGIN_X + self::CONTENT_WIDTH, 95.0, $borderGray, 0.7);
 
-        // Helper to draw a bordered label/value table row with automatic wrapping & pagination
-        $drawDataRow = function (string $label, string $value) use (&$y, $drawRect, $drawLine, $drawText, $newPage): void {
-            $labelLines = $this->wrapText($label, self::LABEL_COL_WIDTH - 16.0, 9.0, true);
-            $valueLines = $this->wrapText($value, self::VALUE_COL_WIDTH - 16.0, 9.0, false);
-            $maxLines = max(count($labelLines), count($valueLines), 1);
-            $rowHeight = ($maxLines * 12.5) + 10.0;
+        // ------------------------------------------------------------------
+        // 2. PROGRAM / COURSE Band
+        // ------------------------------------------------------------------
+        $y = 104.0;
+        $drawSectionBar(self::MARGIN_X, $y, self::CONTENT_WIDTH, 19.0, 'PROGRAM / COURSE');
+        $y += 19.0;
 
-            if ($y + $rowHeight > self::BOTTOM_LIMIT) {
-                $newPage();
+        $progLines = $this->wrapText($data['selected_program'], 165.0, 8.6, false);
+        $modeLines = $this->wrapText($data['preferred_training_mode'], 140.0, 8.6, false);
+        $bandH = max(count($progLines), count($modeLines), 1) * 11.5 + 10.0;
+
+        $drawRect(self::MARGIN_X, $y, self::CONTENT_WIDTH, $bandH, '1 1 1', $borderGray, 0.6);
+        $col1End = self::MARGIN_X + 104.0;
+        $col2End = self::MARGIN_X + 282.0;
+        $col3End = self::MARGIN_X + 382.0;
+        $drawLine($col1End, $y, $col1End, $y + $bandH, $borderGray, 0.55);
+        $drawLine($col2End, $y, $col2End, $y + $bandH, $borderGray, 0.55);
+        $drawLine($col3End, $y, $col3End, $y + $bandH, $borderGray, 0.55);
+
+        $drawText(self::MARGIN_X + 7.0, $y + 13.5, 'Selected Program', 8.5, true, $inkDark);
+        foreach ($progLines as $i => $line) {
+            $drawText($col1End + 7.0, $y + 13.5 + ($i * 11.5), $line, 8.5, false, $inkMuted);
+        }
+        $drawText($col2End + 7.0, $y + 11.5, 'Preferred Training', 8.2, true, $inkDark);
+        $drawText($col2End + 7.0, $y + 21.5, 'Mode', 8.2, true, $inkDark);
+        foreach ($modeLines as $i => $line) {
+            $drawText($col3End + 7.0, $y + 13.5 + ($i * 11.5), $line, 8.5, false, $inkMuted);
+        }
+
+        $y += $bandH + 10.0;
+
+        // ------------------------------------------------------------------
+        // 3. Section 1 (Personal) & Section 2 (Educational) + Blank Photo Box
+        // ------------------------------------------------------------------
+        $leftWidth = 398.0;
+        $leftLabelW = 148.0;
+        $leftValueW = $leftWidth - $leftLabelW;
+        $photoBoxX = self::MARGIN_X + $leftWidth + 8.0;
+        $photoBoxW = self::CONTENT_WIDTH - $leftWidth - 8.0;
+        $photoBoxTop = $y;
+        $photoBoxH = 132.0;
+
+        // Blank Physical Photo Box (exact 35 x 45 mm placeholder as requested)
+        $drawRect($photoBoxX, $photoBoxTop, $photoBoxW, $photoBoxH, '1 1 1', '0.580 0.639 0.722', 0.8);
+        $photoTitle = 'STUDENT PHOTO';
+        $drawText(
+            $photoBoxX + (($photoBoxW - $this->approxWidth($photoTitle, 8.8, true)) / 2),
+            $photoBoxTop + 18.0,
+            $photoTitle,
+            8.8,
+            true,
+            $tealBar
+        );
+        $drawText($photoBoxX + 6.0, $photoBoxTop + $photoBoxH - 5.0, '35 x 45 mm', 7.5, false, $inkGray);
+
+        // Helper for Left Two-Col Rows
+        $drawLeftRow = function (string $label, string $value) use (&$y, $leftWidth, $leftLabelW, $leftValueW, $drawRect, $drawLine, $drawText, $borderGray, $inkDark, $inkMuted): void {
+            $valLines = $this->wrapText($value, $leftValueW - 14.0, 8.5, false);
+            $h = (max(count($valLines), 1) * 11.2) + 8.5;
+            $drawRect(self::MARGIN_X, $y, $leftWidth, $h, '1 1 1', $borderGray, 0.55);
+            $drawLine(self::MARGIN_X + $leftLabelW, $y, self::MARGIN_X + $leftLabelW, $y + $h, $borderGray, 0.55);
+            $drawText(self::MARGIN_X + 7.0, $y + 13.0, $label, 8.4, true, $inkDark);
+            foreach ($valLines as $i => $line) {
+                $drawText(self::MARGIN_X + $leftLabelW + 7.0, $y + 13.0 + ($i * 11.2), $line, 8.4, false, $inkMuted);
             }
-
-            $drawRect(self::MARGIN_X, $y, self::CONTENT_WIDTH, $rowHeight, '1 1 1', '0.796 0.835 0.882', 0.55);
-            $drawLine(self::MARGIN_X + self::LABEL_COL_WIDTH, $y, self::MARGIN_X + self::LABEL_COL_WIDTH, $y + $rowHeight, '0.796 0.835 0.882', 0.55);
-
-            foreach ($labelLines as $idx => $line) {
-                $drawText(self::MARGIN_X + 8.0, $y + 14.5 + ($idx * 12.5), $line, 9.0, true, '0.059 0.090 0.165');
-            }
-            foreach ($valueLines as $idx => $line) {
-                $drawText(self::MARGIN_X + self::LABEL_COL_WIDTH + 8.0, $y + 14.5 + ($idx * 12.5), $line, 9.0, false, '0.200 0.255 0.333');
-            }
-
-            $y += $rowHeight;
+            $y += $h;
         };
 
-        // Top Summary Rows
-        $drawDataRow('Registration ID', $data['reference_code']);
-        $drawDataRow('Submission Date', $data['submission_date']);
-        $drawDataRow('Selected Program', $data['selected_program']);
-
-        // All 6 Form Sections
-        foreach ($data['sections'] as $section) {
-            // Keep section heading with at least its first row
-            if ($y + 46.0 > self::BOTTOM_LIMIT) {
-                $newPage();
-            }
-
-            $drawRect(self::MARGIN_X, $y, self::CONTENT_WIDTH, 22.0, '0.902 0.969 0.969', '0.796 0.835 0.882', 0.6);
-            $drawText(self::MARGIN_X + 8.0, $y + 14.8, $section['title'], 10.2, true, '0.024 0.306 0.337');
-            $y += 22.0;
-
-            foreach ($section['rows'] as $row) {
-                $drawDataRow($row['label'], $row['value']);
-            }
+        $drawSectionBar(self::MARGIN_X, $y, $leftWidth, 19.0, '1. PERSONAL INFORMATION');
+        $y += 19.0;
+        foreach ($data['personal'] as $row) {
+            $drawLeftRow($row['label'], $row['value']);
         }
 
-        // Optional Embedded JPEG Student Photo Block
-        if ($jpegPhoto !== null) {
-            $imgH = 88.0;
-            $imgW = ($jpegPhoto['width'] / max(1, $jpegPhoto['height'])) * $imgH;
-            if ($imgW > 110.0) {
-                $imgW = 110.0;
-                $imgH = ($jpegPhoto['height'] / max(1, $jpegPhoto['width'])) * $imgW;
-            }
-            if ($y + $imgH + 34.0 > self::BOTTOM_LIMIT) {
-                $newPage();
-            }
-            $y += 12.0;
-            $drawText(self::MARGIN_X, $y + 10.0, 'Student Photo:', 9.2, true, '0.024 0.306 0.337');
-            $imgTop = $y + 16.0;
-            $append(sprintf(
-                'q %.2f 0 0 %.2f %.2f %.2f cm /Im1 Do Q',
-                $imgW,
-                $imgH,
-                self::MARGIN_X,
-                $toPdfY($imgTop + $imgH)
-            ));
-            $drawRect(self::MARGIN_X, $imgTop, $imgW, $imgH, null, '0.796 0.835 0.882', 0.6);
+        $y += 2.0;
+        $drawSectionBar(self::MARGIN_X, $y, $leftWidth, 19.0, '2. EDUCATIONAL DETAILS');
+        $y += 19.0;
+        foreach ($data['educational'] as $row) {
+            $drawLeftRow($row['label'], $row['value']);
         }
 
-        // Add uniform Page 1 / Page 2 footers to every page
-        $totalPages = count($pages);
-        for ($i = 0; $i < $totalPages; $i++) {
-            $footerLineY = 804.0;
-            $footerTextY = 818.0;
-            $pages[$i] .= sprintf(
-                "q 0.50 w 0.796 0.835 0.882 RG %.2f %.2f m %.2f %.2f l S Q\n",
-                self::MARGIN_X,
-                $toPdfY($footerLineY),
-                self::MARGIN_X + self::CONTENT_WIDTH,
-                $toPdfY($footerLineY)
-            );
-            $leftFooter = 'KtsTechAi | Career Transformation Program';
-            $rightFooter = 'Page '.($i + 1);
-            $pages[$i] .= sprintf(
-                "BT /F1 8.00 Tf 0.392 0.455 0.545 rg 1 0 0 1 %.2f %.2f Tm (%s) Tj ET\n",
-                self::MARGIN_X,
-                $toPdfY($footerTextY),
-                $this->escapePdfText($leftFooter)
-            );
-            $pages[$i] .= sprintf(
-                "BT /F1 8.00 Tf 0.392 0.455 0.545 rg 1 0 0 1 %.2f %.2f Tm (%s) Tj ET\n",
-                self::MARGIN_X + self::CONTENT_WIDTH - $this->approxWidth($rightFooter, 8.0, false),
-                $toPdfY($footerTextY),
-                $this->escapePdfText($rightFooter)
-            );
+        $y = max($y, $photoBoxTop + $photoBoxH) + 10.0;
+
+        // ------------------------------------------------------------------
+        // 4. Section 3: PARENT / GUARDIAN DETAILS
+        // ------------------------------------------------------------------
+        $drawSectionBar(self::MARGIN_X, $y, self::CONTENT_WIDTH, 19.0, '3. PARENT / GUARDIAN DETAILS');
+        $y += 19.0;
+
+        $gNameLines = $this->wrapText($data['guardian']['name'], 140.0, 8.5, false);
+        $gH = max(count($gNameLines), 1) * 11.5 + 10.0;
+        $gH = max($gH, 24.0);
+        $drawRect(self::MARGIN_X, $y, self::CONTENT_WIDTH, $gH, '1 1 1', $borderGray, 0.55);
+
+        $gC1 = self::MARGIN_X + 110.0;
+        $gC2 = self::MARGIN_X + 266.0;
+        $gC3 = self::MARGIN_X + 368.0;
+        $drawLine($gC1, $y, $gC1, $y + $gH, $borderGray, 0.55);
+        $drawLine($gC2, $y, $gC2, $y + $gH, $borderGray, 0.55);
+        $drawLine($gC3, $y, $gC3, $y + $gH, $borderGray, 0.55);
+
+        $drawText(self::MARGIN_X + 7.0, $y + 11.0, 'Parent / Guardian', 8.2, true, $inkDark);
+        $drawText(self::MARGIN_X + 7.0, $y + 20.5, 'Name', 8.2, true, $inkDark);
+        foreach ($gNameLines as $i => $line) {
+            $drawText($gC1 + 7.0, $y + 14.5 + ($i * 11.5), $line, 8.5, false, $inkMuted);
+        }
+        $drawText($gC2 + 7.0, $y + 14.5, 'Contact Number', 8.3, true, $inkDark);
+        $drawText($gC3 + 7.0, $y + 14.5, $data['guardian']['mobile'], 8.5, false, $inkMuted);
+
+        $y += $gH + 10.0;
+
+        // ------------------------------------------------------------------
+        // 5. Section 4: ADDRESS DETAILS (Side-by-side Current & Permanent)
+        // ------------------------------------------------------------------
+        $drawSectionBar(self::MARGIN_X, $y, self::CONTENT_WIDTH, 19.0, '4. ADDRESS DETAILS');
+        $y += 23.0;
+
+        $addrGap = 8.0;
+        $addrW = (self::CONTENT_WIDTH - $addrGap) / 2.0;
+        $currX = self::MARGIN_X;
+        $permX = self::MARGIN_X + $addrW + $addrGap;
+
+        $drawSectionBar($currX, $y, $addrW, 18.0, 'CURRENT ADDRESS');
+        $drawSectionBar($permX, $y, $addrW, 18.0, 'PERMANENT ADDRESS');
+        $y += 18.0;
+
+        $currRows = $data['current_address'];
+        $permRows = $data['permanent_address'];
+
+        for ($r = 0; $r < count($currRows); $r++) {
+            $cLabel = $currRows[$r]['label'];
+            $cVal = $currRows[$r]['value'];
+            $pLabel = $permRows[$r]['label'];
+            $pVal = $permRows[$r]['value'];
+
+            $cLines = $this->wrapText($cLabel.'  '.$cVal, $addrW - 14.0, 8.3, false);
+            $pLines = $this->wrapText($pLabel.'  '.$pVal, $addrW - 14.0, 8.3, false);
+            $rowH = max(count($cLines), count($pLines), 1) * 11.0 + 7.5;
+
+            $drawRect($currX, $y, $addrW, $rowH, '1 1 1', $borderGray, 0.55);
+            $drawRect($permX, $y, $addrW, $rowH, '1 1 1', $borderGray, 0.55);
+
+            // Render first line with bold label + regular value, continuation lines nicely aligned
+            $cLabelW = $this->approxWidth($cLabel.' ', 8.3, true);
+            $cFirst = $this->wrapText($cVal, $addrW - 14.0 - $cLabelW, 8.3, false);
+            $drawText($currX + 7.0, $y + 12.2, $cLabel, 8.3, true, $inkDark);
+            $drawText($currX + 7.0 + $cLabelW, $y + 12.2, $cFirst[0] ?? '', 8.3, false, $inkMuted);
+            for ($k = 1; $k < count($cFirst); $k++) {
+                $drawText($currX + 7.0, $y + 12.2 + ($k * 10.8), $cFirst[$k], 8.3, false, $inkMuted);
+            }
+
+            $pLabelW = $this->approxWidth($pLabel.' ', 8.3, true);
+            $pFirst = $this->wrapText($pVal, $addrW - 14.0 - $pLabelW, 8.3, false);
+            $drawText($permX + 7.0, $y + 12.2, $pLabel, 8.3, true, $inkDark);
+            $drawText($permX + 7.0 + $pLabelW, $y + 12.2, $pFirst[0] ?? '', 8.3, false, $inkMuted);
+            for ($k = 1; $k < count($pFirst); $k++) {
+                $drawText($permX + 7.0, $y + 12.2 + ($k * 10.8), $pFirst[$k], 8.3, false, $inkMuted);
+            }
+
+            // Recompute actual row height if continuation lines pushed height
+            $neededH = max(count($cFirst), count($pFirst), 1) * 10.8 + 8.0;
+            if ($neededH > $rowH) {
+                $drawRect($currX, $y, $addrW, $neededH, null, $borderGray, 0.55);
+                $drawRect($permX, $y, $addrW, $neededH, null, $borderGray, 0.55);
+                $rowH = $neededH;
+            }
+
+            $y += $rowH;
         }
 
-        return $this->assemblePdfDocument($pages, $jpegPhoto);
+        $y += 10.0;
+
+        // ------------------------------------------------------------------
+        // 6. Section 5: REFERENCE DETAILS
+        // ------------------------------------------------------------------
+        $drawSectionBar(self::MARGIN_X, $y, self::CONTENT_WIDTH, 19.0, '5. REFERENCE DETAILS');
+        $y += 19.0;
+
+        $refLeftW = 276.0;
+        $refRightX = self::MARGIN_X + $refLeftW;
+        $refRightW = self::CONTENT_WIDTH - $refLeftW;
+        $refRightLabelW = 98.0;
+
+        $heardJoined = implode('  |  ', $data['heard_about_list']);
+        $heardLines = $this->wrapText($heardJoined, $refLeftW - 16.0, 8.2, false);
+        $refBlockH = max(44.0, (count($heardLines) * 11.2) + 24.0);
+        $subRowH = $refBlockH / 2.0;
+
+        $drawRect(self::MARGIN_X, $y, $refLeftW, $refBlockH, '1 1 1', $borderGray, 0.55);
+        $drawText(self::MARGIN_X + 8.0, $y + 13.5, 'How Did You Hear About Us?', 8.3, true, $inkDark);
+        foreach ($heardLines as $i => $line) {
+            $drawText(self::MARGIN_X + 8.0, $y + 27.5 + ($i * 11.2), $line, 8.2, false, $inkMuted);
+        }
+
+        // Right 2 stacked rows
+        $drawRect($refRightX, $y, $refRightW, $subRowH, '1 1 1', $borderGray, 0.55);
+        $drawLine($refRightX + $refRightLabelW, $y, $refRightX + $refRightLabelW, $y + $subRowH, $borderGray, 0.55);
+        $drawText($refRightX + 7.0, $y + ($subRowH / 2.0) + 3.0, 'Reference Name', 8.3, true, $inkDark);
+        $drawText($refRightX + $refRightLabelW + 7.0, $y + ($subRowH / 2.0) + 3.0, $data['reference_name'], 8.3, false, $inkMuted);
+
+        $y2 = $y + $subRowH;
+        $drawRect($refRightX, $y2, $refRightW, $subRowH, '1 1 1', $borderGray, 0.55);
+        $drawLine($refRightX + $refRightLabelW, $y2, $refRightX + $refRightLabelW, $y2 + $subRowH, $borderGray, 0.55);
+        $drawText($refRightX + 7.0, $y2 + ($subRowH / 2.0) + 3.0, 'Reference Mobile', 8.3, true, $inkDark);
+        $drawText($refRightX + $refRightLabelW + 7.0, $y2 + ($subRowH / 2.0) + 3.0, $data['reference_mobile'], 8.3, false, $inkMuted);
+
+        // ------------------------------------------------------------------
+        // 7. Page Footer (Page 1 of 1)
+        // ------------------------------------------------------------------
+        $footerLineY = 794.0;
+        $footerTextY = 810.0;
+        $drawLine(self::MARGIN_X, $footerLineY, self::MARGIN_X + self::CONTENT_WIDTH, $footerLineY, $borderGray, 0.6);
+        $drawText(self::MARGIN_X, $footerTextY, 'KtsTechAi | Career Transformation Program', 8.0, false, $inkGray);
+        $rightFooter = 'Confidential Student Record | Page 1 of 1';
+        $drawText(
+            self::MARGIN_X + self::CONTENT_WIDTH - $this->approxWidth($rightFooter, 8.0, false),
+            $footerTextY,
+            $rightFooter,
+            8.0,
+            false,
+            $inkGray
+        );
+
+        return $this->assemblePdfDocument([$stream]);
     }
 
     /**
      * @param  list<string>  $pageStreams
-     * @param  array{data: string, width: int, height: int, colorSpace: string}|null  $jpegPhoto
      */
-    private function assemblePdfDocument(array $pageStreams, ?array $jpegPhoto): string
+    private function assemblePdfDocument(array $pageStreams): string
     {
         $objects = [];
         $nextId = 1;
-
         $reserve = static function () use (&$nextId): int {
             return $nextId++;
         };
@@ -327,7 +418,6 @@ class RegistrationPdfService
         $pagesId = $reserve();
         $fontRegularId = $reserve();
         $fontBoldId = $reserve();
-        $imageObjId = $jpegPhoto !== null ? $reserve() : null;
 
         $pageObjIds = [];
         foreach ($pageStreams as $stream) {
@@ -336,9 +426,7 @@ class RegistrationPdfService
             $pageObjIds[] = $pageId;
 
             $objects[$contentId] = "<< /Length ".strlen($stream)." >>\nstream\n".$stream."endstream";
-
-            $xObjectDict = $imageObjId !== null ? " /XObject << /Im1 {$imageObjId} 0 R >>" : '';
-            $objects[$pageId] = "<< /Type /Page /Parent {$pagesId} 0 R /MediaBox [0 0 ".sprintf('%.2f %.2f', self::PAGE_WIDTH, self::PAGE_HEIGHT)."] /Resources << /Font << /F1 {$fontRegularId} 0 R /F2 {$fontBoldId} 0 R >>{$xObjectDict} >> /Contents {$contentId} 0 R >>";
+            $objects[$pageId] = "<< /Type /Page /Parent {$pagesId} 0 R /MediaBox [0 0 ".sprintf('%.2f %.2f', self::PAGE_WIDTH, self::PAGE_HEIGHT)."] /Resources << /Font << /F1 {$fontRegularId} 0 R /F2 {$fontBoldId} 0 R >> >> /Contents {$contentId} 0 R >>";
         }
 
         $objects[$catalogId] = "<< /Type /Catalog /Pages {$pagesId} 0 R >>";
@@ -346,11 +434,6 @@ class RegistrationPdfService
         $objects[$pagesId] = "<< /Type /Pages /Kids [{$kids}] /Count ".count($pageObjIds).' >>';
         $objects[$fontRegularId] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
         $objects[$fontBoldId] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
-
-        if ($imageObjId !== null && $jpegPhoto !== null) {
-            $raw = $jpegPhoto['data'];
-            $objects[$imageObjId] = "<< /Type /XObject /Subtype /Image /Width {$jpegPhoto['width']} /Height {$jpegPhoto['height']} /ColorSpace /{$jpegPhoto['colorSpace']} /BitsPerComponent 8 /Filter /DCTDecode /Length ".strlen($raw)." >>\nstream\n{$raw}\nendstream";
-        }
 
         ksort($objects);
         $pdf = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
@@ -371,41 +454,6 @@ class RegistrationPdfService
         $pdf .= "trailer\n<< /Size {$count} /Root {$catalogId} 0 R >>\nstartxref\n{$xrefOffset}\n%%EOF\n";
 
         return $pdf;
-    }
-
-    /**
-     * @return array{data: string, width: int, height: int, colorSpace: string}|null
-     */
-    private function loadJpegPhoto(?string $photoPath): ?array
-    {
-        if ($photoPath === null || $photoPath === '' || ! Storage::disk('local')->exists($photoPath)) {
-            return null;
-        }
-
-        $fullPath = Storage::disk('local')->path($photoPath);
-        $info = @getimagesize($fullPath);
-        if ($info === false || $info[2] !== IMAGETYPE_JPEG) {
-            return null;
-        }
-
-        $bytes = @file_get_contents($fullPath);
-        if ($bytes === false || $bytes === '') {
-            return null;
-        }
-
-        $channels = $info['channels'] ?? 3;
-        $colorSpace = match ($channels) {
-            1 => 'DeviceGray',
-            4 => 'DeviceCMYK',
-            default => 'DeviceRGB',
-        };
-
-        return [
-            'data' => $bytes,
-            'width' => (int) $info[0],
-            'height' => (int) $info[1],
-            'colorSpace' => $colorSpace,
-        ];
     }
 
     /**
@@ -434,11 +482,9 @@ class RegistrationPdfService
                 $current = '';
             }
 
-            // Hard-wrap single unbroken token (e.g. very long email or URL)
             if ($this->approxWidth($word, $fontSize, $bold) > $maxWidth) {
                 $chunk = '';
-                $chars = mb_str_split($word);
-                foreach ($chars as $ch) {
+                foreach (mb_str_split($word) as $ch) {
                     if ($this->approxWidth($chunk.$ch, $fontSize, $bold) > $maxWidth && $chunk !== '') {
                         $lines[] = $chunk;
                         $chunk = $ch;
@@ -470,8 +516,7 @@ class RegistrationPdfService
     {
         $winAnsi = @iconv('UTF-8', 'Windows-1252//TRANSLIT//IGNORE', $text);
         $clean = $winAnsi !== false ? $winAnsi : preg_replace('/[^\x20-\x7E]/', '?', $text);
-        $clean = str_replace(['\\', '(', ')', "\r", "\n"], ['\\\\', '\\(', '\\)', ' ', ' '], (string) $clean);
 
-        return $clean;
+        return str_replace(['\\', '(', ')', "\r", "\n"], ['\\\\', '\\(', '\\)', ' ', ' '], (string) $clean);
     }
 }

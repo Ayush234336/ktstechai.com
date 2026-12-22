@@ -24,9 +24,9 @@ class ListRegistrationsCommand extends Command
                 'mobile',
                 'email',
                 'course',
-                'graduation_qualification',
-                'graduation_passout_year',
-                'father_name',
+                'preferred_training_mode',
+                'qualification',
+                'current_status',
                 'status',
                 'created_at',
             ]);
@@ -38,16 +38,16 @@ class ListRegistrationsCommand extends Command
         }
 
         $this->table(
-            ['ID', 'Full Name', 'Mobile', 'Email', 'Course', 'Qualification', 'Passout', 'Father Name', 'Status', 'Submitted At'],
+            ['ID', 'Full Name', 'Mobile', 'Email', 'Course', 'Mode', 'Qualification', 'Profile', 'Status', 'Submitted At'],
             $items->map(fn (StudentRegistration $r) => [
                 $r->id,
                 $r->full_name,
                 $r->mobile,
                 $r->email,
                 $r->course,
-                $r->graduation_qualification ?: '-',
-                $r->graduation_passout_year ?: '-',
-                $r->father_name ?: '-',
+                $r->preferred_training_mode ?: '-',
+                $r->qualification ?: '-',
+                $r->current_status ?: '-',
                 $r->status,
                 $r->created_at?->format('Y-m-d H:i:s'),
             ])->all()

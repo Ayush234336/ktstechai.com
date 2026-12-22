@@ -9,13 +9,9 @@ use App\Services\PhpMailerService;
 use App\Services\RegistrationPdfService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class StudentRegistrationController extends Controller
 {
@@ -34,23 +30,34 @@ class StudentRegistrationController extends Controller
         if (! $captchaService->verify($request->session(), (string) $validated['captcha'])) {
             return back()
                 ->withErrors(['captcha' => 'Invalid or expired captcha code. Please enter the newly generated code.'])
-                ->withInput($request->except(['captcha', 'photo']));
+                ->withInput($request->except('captcha'));
         }
 
-        $photoPath = null;
-        if ($request->hasFile('photo')) {
-            /** @var UploadedFile $photo */
-            $photo = $request->file('photo');
-            $imageInfo = @getimagesize($photo->getRealPath());
-            if ($imageInfo === false || ! in_array($imageInfo[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG], true)) {
-                return back()
-                    ->withErrors(['photo' => 'Uploaded file is not a valid JPG or PNG image.'])
-                    ->withInput($request->except(['captcha', 'photo']));
+        $normalizedMobile = (string) $validated['mobile'];
+        $normalizedEmail = mb_strtolower(trim((string) $validated['email']));
+
+        $mobileExists = StudentRegistration::query()
+            ->where('mobile', $normalizedMobile)
+            ->exists();
+
+        $emailExists = StudentRegistration::query()
+            ->whereRaw('LOWER(email) = ?', [$normalizedEmail])
+            ->exists();
+
+        if ($mobileExists || $emailExists) {
+            $duplicateMessage = 'This user already exists.';
+            $duplicateErrors = ['duplicate' => $duplicateMessage];
+
+            if ($mobileExists) {
+                $duplicateErrors['mobile'] = $duplicateMessage;
+            }
+            if ($emailExists) {
+                $duplicateErrors['email'] = $duplicateMessage;
             }
 
-            $ext = $imageInfo[2] === IMAGETYPE_PNG ? 'png' : 'jpg';
-            $safeName = Str::uuid()->toString().'.'.$ext;
-            $photoPath = $photo->storeAs('student-photos', $safeName, 'local');
+            return back()
+                ->withErrors($duplicateErrors)
+                ->withInput($request->except('captcha'));
         }
 
         $heardList = $validated['heard_about'] ?? [];
@@ -58,24 +65,19 @@ class StudentRegistrationController extends Controller
 
         $registration = new StudentRegistration([
             'course' => $validated['course'],
-            'photo_path' => $photoPath,
+            'preferred_training_mode' => $validated['preferred_training_mode'],
             'full_name' => $validated['full_name'],
             'date_of_birth' => $validated['date_of_birth'] ?? null,
-            'mobile' => $validated['mobile'],
+            'mobile' => $normalizedMobile,
             'whatsapp_number' => $validated['whatsapp_number'] ?? null,
-            'secondary_mobile' => $validated['secondary_mobile'] ?? null,
-            'email' => $validated['email'],
-            'secondary_email' => $validated['secondary_email'] ?? null,
-            'graduation_qualification' => $validated['graduation_qualification'],
-            'graduation_passout_year' => $validated['graduation_passout_year'],
-            'masters_qualification' => $validated['masters_qualification'] ?? null,
-            'masters_passout_year' => $validated['masters_passout_year'] ?? null,
-            'qualification' => $validated['graduation_qualification'],
-            'passing_year' => $validated['graduation_passout_year'],
-            'father_name' => $validated['father_name'],
+            'email' => $normalizedEmail,
+            'qualification' => $validated['qualification'] ?? null,
+            'specialization' => $validated['specialization'] ?? null,
+            'college' => $validated['college'] ?? null,
+            'passing_year' => $validated['passing_year'] ?? null,
+            'current_status' => $validated['current_status'],
             'guardian_name' => $validated['guardian_name'] ?? null,
-            'guardian_mobile' => $validated['guardian_mobile'],
-            'guardian_relationship' => $validated['guardian_relationship'] ?? null,
+            'guardian_mobile' => $validated['guardian_mobile'] ?? null,
             'current_street_address' => $validated['current_street_address'],
             'current_city' => $validated['current_city'],
             'current_state' => $validated['current_state'],
@@ -92,7 +94,8 @@ class StudentRegistrationController extends Controller
             'address' => $validated['current_street_address'],
             'heard_about' => $heardText,
             'heard_other' => $validated['heard_other'] ?? null,
-            'reference_contact' => $validated['reference_contact'] ?? null,
+            'reference_name' => $validated['reference_name'] ?? null,
+            'reference_mobile' => $validated['reference_mobile'] ?? null,
             'declaration_accepted' => true,
         ]);
 
@@ -118,7 +121,7 @@ class StudentRegistrationController extends Controller
     }
 
     /**
-     * Render the formatted student registration record page (signed route protected).
+     * Render the formatted 1-page-style Student Registration Record HTML view (signed route protected).
      */
     public function show(
         StudentRegistration $registration,
@@ -126,15 +129,11 @@ class StudentRegistrationController extends Controller
     ): View {
         $record = $pdfService->buildRecordData($registration);
         $downloadUrl = URL::signedRoute('career.registration.pdf', ['registration' => $registration->id]);
-        $photoUrl = $record['has_photo']
-            ? URL::signedRoute('career.registration.photo', ['registration' => $registration->id])
-            : null;
 
         return view('pages.registration-record', [
             'registration' => $registration,
             'record' => $record,
             'downloadUrl' => $downloadUrl,
-            'photoUrl' => $photoUrl,
         ]);
     }
 
@@ -152,24 +151,6 @@ class StudentRegistrationController extends Controller
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="'.$filename.'"',
             'Content-Length' => (string) strlen($pdfBytes),
-            'Cache-Control' => 'no-store, private',
-        ]);
-    }
-
-    /**
-     * Stream the student's uploaded private photo safely for signed View pages.
-     */
-    public function photo(StudentRegistration $registration): BinaryFileResponse
-    {
-        if (
-            $registration->photo_path === null
-            || $registration->photo_path === ''
-            || ! Storage::disk('local')->exists($registration->photo_path)
-        ) {
-            abort(404);
-        }
-
-        return response()->file(Storage::disk('local')->path($registration->photo_path), [
             'Cache-Control' => 'no-store, private',
         ]);
     }

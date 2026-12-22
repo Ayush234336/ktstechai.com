@@ -9,9 +9,7 @@ use App\Models\StudentRegistration;
 use App\Services\CaptchaService;
 use App\Services\PhpMailerService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Mockery;
 use Tests\TestCase;
@@ -59,6 +57,7 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $response->assertSee('data-auto-enquiry="1"', false);
         $response->assertSee('data-enquiry-delay="3000"', false);
         $response->assertSee('kts-trust-marquee-track', false);
+        $response->assertDontSee('kts-topbar-marquee-track', false);
         $response->assertSee('css/app.css?v=', false);
         $response->assertSee('js/app.js?v=', false);
         $response->assertSee('favicon.ico', false);
@@ -245,27 +244,18 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $this->assertSame('alert(1)Need weekend batch details.', $saved->message);
     }
 
-    public function test_career_transformation_registration_saves_record_and_stores_valid_photo_privately(): void
+    public function test_career_transformation_registration_saves_record_and_verifies_signed_pdf_and_view(): void
     {
-        Storage::fake('local');
-
         $captchaService = app(CaptchaService::class);
         $session = $this->app['session']->driver();
 
-        // Reject spoofed non-image payload even if named .jpg
-        $fakeCode = $captchaService->generate($session);
-        $badUpload = UploadedFile::fake()->create('fake-shell.jpg', 12, 'image/jpeg');
-
+        // Preferred training mode & current status are required in v3 registration form
+        $badCode = $captchaService->generate($session);
         $badResponse = $this->withSession($session->all())->post('/career-transformation', [
             'course' => 'Full Stack Development',
-            'photo' => $badUpload,
             'full_name' => 'Ananya Gupta',
             'mobile' => '7048993705',
             'email' => 'ananya@example.com',
-            'graduation_qualification' => 'B.Tech / B.E.',
-            'graduation_passout_year' => '2025',
-            'father_name' => 'Rakesh Gupta',
-            'guardian_mobile' => '9876543210',
             'current_street_address' => 'Sector 4, Greater Noida West',
             'current_city' => 'Noida',
             'current_state' => 'Uttar Pradesh',
@@ -277,47 +267,43 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
             'permanent_country' => 'India',
             'permanent_pin_code' => '273001',
             'declaration' => '1',
-            'captcha' => $fakeCode,
+            'captcha' => $badCode,
             'website' => '',
         ]);
-        $badResponse->assertSessionHasErrors(['photo']);
+        $badResponse->assertSessionHasErrors(['preferred_training_mode', 'current_status']);
         $this->assertDatabaseCount('student_registrations', 0);
 
-        // Valid PNG photo + full v2 registration persists cleanly (real 1x1 PNG bytes, no GD dependency)
+        // Full v3 submission persists cleanly with zero photo upload
         $goodCode = $captchaService->generate($session);
-        $validPngBytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=');
-        $realPhoto = UploadedFile::fake()->createWithContent('student.png', $validPngBytes);
 
         $okResponse = $this->withSession($session->all())->post('/career-transformation', [
-            'course' => 'AI-Powered Data Science',
-            'photo' => $realPhoto,
-            'full_name' => 'Ananya Gupta',
-            'date_of_birth' => '2003-05-14',
-            'mobile' => '70489 93705',
-            'whatsapp_number' => '7048993705',
-            'secondary_mobile' => '9123456789',
-            'email' => 'ananya@example.com',
-            'secondary_email' => 'ananya.alt@example.com',
-            'graduation_qualification' => 'B.Tech / B.E.',
-            'graduation_passout_year' => '2025',
-            'masters_qualification' => 'M.Tech AI',
-            'masters_passout_year' => '2027',
-            'father_name' => 'Rakesh Gupta',
-            'guardian_name' => 'Rakesh Gupta',
-            'guardian_mobile' => '9876543210',
-            'guardian_relationship' => 'Father',
-            'current_street_address' => 'Sector 4, Greater Noida West',
-            'current_city' => 'Noida',
+            'course' => 'AI-Powered Software Testing',
+            'preferred_training_mode' => 'Online (Live Interactive)',
+            'full_name' => 'Shyam Kumar',
+            'date_of_birth' => '1996-11-10',
+            'mobile' => '99999 99999',
+            'whatsapp_number' => '9911201061',
+            'email' => 'test@gmail.com',
+            'qualification' => 'BCA / MCA',
+            'specialization' => 'Computer Applications',
+            'college' => 'AKTU',
+            'passing_year' => '2025',
+            'current_status' => 'Fresher',
+            'guardian_name' => 'Shyam Singh',
+            'guardian_mobile' => '8888888888',
+            'current_street_address' => 'Gaur City',
+            'current_city' => 'Greater Noida West',
             'current_state' => 'Uttar Pradesh',
             'current_country' => 'India',
-            'current_pin_code' => '201301',
-            'permanent_street_address' => 'Civil Lines, Ward 12',
-            'permanent_city' => 'Gorakhpur',
+            'current_pin_code' => '201009',
+            'permanent_street_address' => 'Gaur City',
+            'permanent_city' => 'Greater Noida West',
             'permanent_state' => 'Uttar Pradesh',
             'permanent_country' => 'India',
-            'permanent_pin_code' => '273001',
-            'heard_about' => ['Old Candidate', 'Google', 'LinkedIn'],
-            'reference_contact' => 'rahul.alumni@example.com',
+            'permanent_pin_code' => '201009',
+            'heard_about' => ['Friend', 'Old Candidate', 'LinkedIn'],
+            'reference_name' => 'Rahul Sharma',
+            'reference_mobile' => '9123456789',
             'declaration' => '1',
             'captcha' => $goodCode,
             'website' => '',
@@ -332,59 +318,139 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $flashMessage = (string) $this->app['session']->get('registration_success');
         $this->assertStringNotContainsString('#', $flashMessage);
         $this->assertSame(
-            'Congratulations, Ananya Gupta! Your Career Transformation registration has been submitted successfully.',
+            'Congratulations, Shyam Kumar! Your Career Transformation registration has been submitted successfully.',
             $flashMessage
         );
         $this->get('/career-transformation')
             ->assertStatus(200)
             ->assertDontSee('kts-btn-view-doc', false)
-            ->assertDontSee('kts-btn-download-doc', false);
+            ->assertDontSee('kts-btn-download-doc', false)
+            ->assertDontSee('id="reg_photo"', false);
 
         $saved = StudentRegistration::query()->firstOrFail();
-        $this->assertSame('Ananya Gupta', $saved->full_name);
-        $this->assertSame('9123456789', $saved->secondary_mobile);
-        $this->assertSame('ananya.alt@example.com', $saved->secondary_email);
-        $this->assertSame('B.Tech / B.E.', $saved->graduation_qualification);
-        $this->assertSame('2025', $saved->graduation_passout_year);
-        $this->assertSame('M.Tech AI', $saved->masters_qualification);
-        $this->assertSame('2027', $saved->masters_passout_year);
-        $this->assertSame('Rakesh Gupta', $saved->father_name);
-        $this->assertSame('Father', $saved->guardian_relationship);
-        $this->assertSame('Sector 4, Greater Noida West', $saved->current_street_address);
-        $this->assertSame('201301', $saved->current_pin_code);
-        $this->assertSame('Gorakhpur', $saved->permanent_city);
-        $this->assertSame('273001', $saved->permanent_pin_code);
-        $this->assertSame('Old Candidate, Google, LinkedIn', $saved->heard_about);
-        $this->assertSame('rahul.alumni@example.com', $saved->reference_contact);
+        $this->assertSame('Shyam Kumar', $saved->full_name);
+        $this->assertSame('AI-Powered Software Testing', $saved->course);
+        $this->assertSame('Online (Live Interactive)', $saved->preferred_training_mode);
+        $this->assertSame('BCA / MCA', $saved->qualification);
+        $this->assertSame('Computer Applications', $saved->specialization);
+        $this->assertSame('AKTU', $saved->college);
+        $this->assertSame('2025', $saved->passing_year);
+        $this->assertSame('Fresher', $saved->current_status);
+        $this->assertSame('Shyam Singh', $saved->guardian_name);
+        $this->assertSame('8888888888', $saved->guardian_mobile);
+        $this->assertSame('Gaur City', $saved->current_street_address);
+        $this->assertSame('201009', $saved->current_pin_code);
+        $this->assertSame('Friend, Old Candidate, LinkedIn', $saved->heard_about);
+        $this->assertSame('Rahul Sharma', $saved->reference_name);
+        $this->assertSame('9123456789', $saved->reference_mobile);
+        $this->assertNull($saved->photo_path);
         $this->assertSame('new', $saved->status);
-        $this->assertNotNull($saved->photo_path);
-        $this->assertStringStartsWith('student-photos/', $saved->photo_path);
-        Storage::disk('local')->assertExists($saved->photo_path);
 
-        // Unsigned access to private student record/PDF/photo must be blocked (403)
+        // Unsigned access to private student record/PDF must be blocked (403)
         $this->get('/career-transformation/record/'.$saved->id.'/view')->assertStatus(403);
         $this->get('/career-transformation/record/'.$saved->id.'/download')->assertStatus(403);
-        $this->get('/career-transformation/record/'.$saved->id.'/photo')->assertStatus(403);
 
-        // Signed View and Download links (used in email buttons) must render complete details & PDF
+        // Signed View and Download links (used in email buttons) must match exact 1-page record format
         $viewUrl = URL::signedRoute('career.registration.view', ['registration' => $saved->id]);
         $pdfUrl = URL::signedRoute('career.registration.pdf', ['registration' => $saved->id]);
 
         $viewRes = $this->get($viewUrl);
         $viewRes->assertStatus(200);
-        $viewRes->assertSee('STUDENT REGISTRATION DETAILS', false);
-        $viewRes->assertSee('Ananya Gupta', false);
-        $viewRes->assertSee('6. Reference Information', false);
-        $viewRes->assertSee('273001', false);
+        $viewRes->assertSee('STUDENT REGISTRATION RECORD', false);
+        $viewRes->assertSee('STUDENT PHOTO', false);
+        $viewRes->assertSee('1. PERSONAL INFORMATION', false);
+        $viewRes->assertSee('2. EDUCATIONAL DETAILS', false);
+        $viewRes->assertSee('3. PARENT / GUARDIAN DETAILS', false);
+        $viewRes->assertSee('4. ADDRESS DETAILS', false);
+        $viewRes->assertSee('5. REFERENCE DETAILS', false);
+        $viewRes->assertSee('Shyam Kumar', false);
+        $viewRes->assertSee('Rahul Sharma', false);
 
         $pdfRes = $this->get($pdfUrl);
         $pdfRes->assertStatus(200);
         $pdfRes->assertHeader('Content-Type', 'application/pdf');
         $pdfBytes = (string) $pdfRes->getContent();
         $this->assertStringStartsWith('%PDF-1.4', $pdfBytes);
-        $this->assertStringContainsString('STUDENT REGISTRATION DETAILS', $pdfBytes);
-        $this->assertStringContainsString('Ananya Gupta', $pdfBytes);
+        $this->assertStringContainsString('STUDENT REGISTRATION RECORD', $pdfBytes);
+        $this->assertStringContainsString('STUDENT PHOTO', $pdfBytes);
+        $this->assertStringContainsString('35 x 45 mm', $pdfBytes);
+        $this->assertStringContainsString('Confidential Student Record | Page 1 of 1', $pdfBytes);
+        $this->assertStringContainsString('Shyam Kumar', $pdfBytes);
         $this->assertStringContainsString('%%EOF', $pdfBytes);
+    }
+
+    public function test_career_transformation_blocks_duplicate_mobile_or_email_with_error_message(): void
+    {
+        $mockMailer = Mockery::mock(PhpMailerService::class);
+        $mockMailer->shouldReceive('sendRegistrationNotification')->once()->andReturn(true);
+        $this->app->instance(PhpMailerService::class, $mockMailer);
+
+        $captchaService = app(CaptchaService::class);
+        $session = $this->app['session']->driver();
+
+        $basePayload = [
+            'course' => 'Full Stack Development',
+            'preferred_training_mode' => 'Online (Live Interactive)',
+            'full_name' => 'Aarav Patel',
+            'mobile' => '9876543210',
+            'email' => 'Aarav.Patel@Example.com',
+            'current_status' => 'Student',
+            'current_street_address' => 'Sector 4, Greater Noida West',
+            'current_city' => 'Noida',
+            'current_state' => 'Uttar Pradesh',
+            'current_country' => 'India',
+            'current_pin_code' => '201301',
+            'permanent_street_address' => 'Sector 4, Greater Noida West',
+            'permanent_city' => 'Noida',
+            'permanent_state' => 'Uttar Pradesh',
+            'permanent_country' => 'India',
+            'permanent_pin_code' => '201301',
+            'declaration' => '1',
+            'website' => '',
+        ];
+
+        // First submission succeeds cleanly
+        $code1 = $captchaService->generate($session);
+        $this->withSession($session->all())
+            ->post('/career-transformation', array_merge($basePayload, ['captcha' => $code1]))
+            ->assertRedirect()
+            ->assertSessionHas('registration_success');
+
+        $this->assertDatabaseCount('student_registrations', 1);
+
+        // Second submission with same mobile (even with formatting spaces) & different email is rejected
+        $code2 = $captchaService->generate($session);
+        $dupMobileRes = $this->from('/career-transformation')
+            ->withSession($session->all())
+            ->followingRedirects()
+            ->post('/career-transformation', array_merge($basePayload, [
+                'course' => 'AI-Powered Data Science',
+                'mobile' => '98765 43210',
+                'email' => 'different.email@example.com',
+                'captcha' => $code2,
+            ]));
+
+        $dupMobileRes->assertStatus(200);
+        $dupMobileRes->assertSee('This user already exists.', false);
+        $this->assertDatabaseCount('student_registrations', 1);
+
+        // Third submission with different mobile & same email (different case) is rejected
+        $code3 = $captchaService->generate($session);
+        $dupEmailRes = $this->from('/career-transformation')
+            ->withSession($session->all())
+            ->post('/career-transformation', array_merge($basePayload, [
+                'mobile' => '9111122222',
+                'email' => 'aarav.patel@example.com',
+                'captcha' => $code3,
+            ]));
+
+        $dupEmailRes->assertRedirect('/career-transformation');
+        $dupEmailRes->assertSessionHasErrors([
+            'duplicate' => 'This user already exists.',
+            'email' => 'This user already exists.',
+        ]);
+        $dupEmailRes->assertSessionDoesntHaveErrors(['mobile']);
+        $this->assertDatabaseCount('student_registrations', 1);
     }
 
     public function test_campus_six_month_proposal_saves_record(): void
@@ -459,14 +525,17 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
 
         $reg = new StudentRegistration([
             'course' => 'AI-Powered Software Testing',
+            'preferred_training_mode' => 'Hybrid (Online + Offline)',
             'full_name' => 'Riya Sharma',
             'mobile' => '9000012345',
             'email' => 'riya.sharma@example.com',
-            'graduation_qualification' => 'B.Tech - Computer Science',
-            'graduation_passout_year' => '2025',
-            'father_name' => 'Anil Sharma',
+            'qualification' => 'B.Tech / B.E.',
+            'specialization' => 'CSE',
+            'college' => 'AKTU',
+            'passing_year' => '2025',
+            'current_status' => 'Fresher',
+            'guardian_name' => 'Anil Sharma',
             'guardian_mobile' => '9000054321',
-            'guardian_relationship' => 'Father',
             'current_street_address' => 'Flat 204, Knowledge Park Road',
             'current_city' => 'Greater Noida West',
             'current_state' => 'Uttar Pradesh',
@@ -478,7 +547,8 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
             'permanent_country' => 'India',
             'permanent_pin_code' => '201010',
             'heard_about' => 'LinkedIn, Friend',
-            'reference_contact' => 'demo.reference@example.com',
+            'reference_name' => 'Rahul Sharma',
+            'reference_mobile' => '9123456789',
             'declaration_accepted' => true,
         ]);
         $reg->id = 42;
@@ -544,12 +614,13 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $code3 = $captchaService->generate($session);
         $this->withSession($session->all())->post('/career-transformation', [
             'course' => 'Full Stack Development',
+            'preferred_training_mode' => 'Online (Live Interactive)',
             'full_name' => 'Karan Verma',
             'mobile' => '7048993705',
             'email' => 'karan@example.com',
-            'graduation_qualification' => 'MCA',
-            'graduation_passout_year' => '2025',
-            'father_name' => 'Rajesh Verma',
+            'qualification' => 'BCA / MCA',
+            'current_status' => 'Fresher',
+            'guardian_name' => 'Rajesh Verma',
             'guardian_mobile' => '9876543210',
             'current_street_address' => 'Sector 4, Noida',
             'current_city' => 'Noida',

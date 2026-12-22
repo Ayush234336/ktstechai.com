@@ -207,7 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Normalize 10-digit numeric fields on input
-    document.querySelectorAll('input[name="mobile"], input[name="whatsapp_number"], input[name="secondary_mobile"], input[name="guardian_mobile"]').forEach((input) => {
+    document.querySelectorAll('input[name="mobile"], input[name="whatsapp_number"], input[name="guardian_mobile"], input[name="reference_mobile"]').forEach((input) => {
         input.addEventListener('input', () => {
             input.value = input.value.replace(/\D/g, '').slice(0, 10);
         });

@@ -37,9 +37,6 @@ Route::get('/career-transformation/record/{registration}/view', [StudentRegistra
 Route::get('/career-transformation/record/{registration}/download', [StudentRegistrationController::class, 'downloadPdf'])
     ->middleware('signed')
     ->name('career.registration.pdf');
-Route::get('/career-transformation/record/{registration}/photo', [StudentRegistrationController::class, 'photo'])
-    ->middleware('signed')
-    ->name('career.registration.photo');
 
 // Legal Pages
 Route::get('/privacy-policy', [PageController::class, 'privacy'])->name('privacy');
