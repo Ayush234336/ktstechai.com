@@ -15,7 +15,9 @@ class ContactMessage extends Model
         'full_name',
         'mobile',
         'email',
+        'enquiry_type',
         'course',
+        'preferred_contact_mode',
         'message',
     ];
 }

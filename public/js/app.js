@@ -192,6 +192,86 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // Self-hosted SweetAlert confirmation with 5-second auto-close timer on Career Registration
+    const swalBackdrop = document.getElementById('ktsSwalBackdrop');
+    const swalTrigger = document.querySelector('[data-swal-auto="1"]');
+    if (swalBackdrop && swalTrigger) {
+        const swalTitleEl = document.getElementById('ktsSwalTitle');
+        const swalMessageEl = document.getElementById('ktsSwalMessage');
+        const swalSecondsEl = document.getElementById('ktsSwalSeconds');
+        const swalProgressEl = document.getElementById('ktsSwalProgressBar');
+        const swalConfirmBtn = document.getElementById('ktsSwalConfirmBtn');
+
+        const timerMs = Math.max(1000, parseInt(swalTrigger.getAttribute('data-swal-timer') || '5000', 10));
+        let remainingSeconds = Math.ceil(timerMs / 1000);
+        let autoCloseTimeout = null;
+        let countdownInterval = null;
+
+        const closeSwal = () => {
+            if (autoCloseTimeout !== null) {
+                clearTimeout(autoCloseTimeout);
+                autoCloseTimeout = null;
+            }
+            if (countdownInterval !== null) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
+            swalBackdrop.classList.remove('is-open');
+            swalBackdrop.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('kts-modal-open');
+        };
+
+        if (swalTitleEl) {
+            swalTitleEl.textContent = swalTrigger.getAttribute('data-swal-title') || 'Registration Successfully';
+        }
+        if (swalMessageEl) {
+            swalMessageEl.textContent = swalTrigger.getAttribute('data-swal-message') || '';
+        }
+        if (swalSecondsEl) {
+            swalSecondsEl.textContent = String(remainingSeconds);
+        }
+
+        swalBackdrop.classList.add('is-open');
+        swalBackdrop.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('kts-modal-open');
+
+        if (swalProgressEl) {
+            swalProgressEl.classList.remove('is-animating');
+            void swalProgressEl.offsetWidth;
+            swalProgressEl.classList.add('is-animating');
+        }
+
+        if (swalConfirmBtn) {
+            setTimeout(() => swalConfirmBtn.focus(), 60);
+            swalConfirmBtn.addEventListener('click', closeSwal);
+        }
+
+        swalBackdrop.addEventListener('click', (event) => {
+            if (event.target === swalBackdrop) {
+                closeSwal();
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && swalBackdrop.classList.contains('is-open')) {
+                closeSwal();
+            }
+        });
+
+        countdownInterval = setInterval(() => {
+            remainingSeconds = Math.max(0, remainingSeconds - 1);
+            if (swalSecondsEl) {
+                swalSecondsEl.textContent = String(remainingSeconds);
+            }
+            if (remainingSeconds <= 0 && countdownInterval !== null) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
+        }, 1000);
+
+        autoCloseTimeout = setTimeout(closeSwal, timerMs);
+    }
+
     // Captcha refresh buttons
     document.querySelectorAll('[data-refresh-captcha]').forEach((btn) => {
         btn.addEventListener('click', () => {

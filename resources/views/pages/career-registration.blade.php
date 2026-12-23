@@ -23,7 +23,14 @@
         <div class="kts-container">
             <div class="kts-reg-card">
                 @if (session('registration_success'))
-                    <div class="kts-form-alert kts-form-alert-success is-visible" role="status">
+                    <div
+                        class="kts-form-alert kts-form-alert-success is-visible"
+                        role="status"
+                        data-swal-auto="1"
+                        data-swal-title="Registration Successfully"
+                        data-swal-message="{{ session('registration_success') }}"
+                        data-swal-timer="5000"
+                    >
                         {{ session('registration_success') }}
                     </div>
                 @endif
@@ -562,4 +569,32 @@
             </div>
         </div>
     </section>
+
+    @if (session('registration_success'))
+        <!-- Self-Hosted 5-Second SweetAlert Registration Success Dialog -->
+        <div
+            id="ktsSwalBackdrop"
+            class="kts-swal-backdrop"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="ktsSwalTitle"
+            aria-describedby="ktsSwalMessage"
+            aria-hidden="true"
+        >
+            <div class="kts-swal-modal">
+                <div class="kts-swal-icon-success" aria-hidden="true">
+                    <svg class="kts-swal-check-svg" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                </div>
+                <h2 id="ktsSwalTitle" class="kts-swal-title">Registration Successfully</h2>
+                <p id="ktsSwalMessage" class="kts-swal-text">{{ session('registration_success') }}</p>
+                <p class="kts-swal-countdown">Auto closing in <strong id="ktsSwalSeconds">5</strong>s</p>
+                <button type="button" id="ktsSwalConfirmBtn" class="kts-swal-confirm-btn">OK</button>
+                <div class="kts-swal-progress-track" aria-hidden="true">
+                    <div id="ktsSwalProgressBar" class="kts-swal-progress-bar"></div>
+                </div>
+            </div>
+        </div>
+    @endif
 @endsection

@@ -32,6 +32,7 @@ class SecurityHeaders
             "font-src 'self' https://fonts.gstatic.com data:",
             "img-src 'self' data:",
             "connect-src 'self'",
+            "frame-src 'self' https://www.google.com https://maps.google.com",
             "form-action 'self'",
             "frame-ancestors 'self'",
             "base-uri 'self'",

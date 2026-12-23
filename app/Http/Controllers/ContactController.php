@@ -25,7 +25,9 @@ class ContactController extends Controller
             'full_name' => $validated['full_name'],
             'mobile' => $validated['mobile'],
             'email' => $validated['email'] ?? null,
+            'enquiry_type' => $validated['enquiry_type'],
             'course' => $validated['course'],
+            'preferred_contact_mode' => $validated['preferred_contact_mode'] ?? null,
             'message' => $validated['message'] ?? null,
         ]);
 
@@ -39,6 +41,7 @@ class ContactController extends Controller
 
         Log::info('KtsTechAi contact message submitted', [
             'contact_id' => $contact->id,
+            'enquiry_type' => $contact->enquiry_type,
             'course' => $contact->course,
         ]);
 

@@ -3,7 +3,7 @@
 @section('title', 'Our Services | KtsTechAi')
 
 @section('content')
-    <section class="kts-page-hero">
+    <section class="kts-page-hero kts-services-hero">
         <div class="kts-container">
             <h1>Technology &amp; Software Services</h1>
             <p>

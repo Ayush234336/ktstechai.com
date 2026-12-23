@@ -45,8 +45,29 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
             $response->assertHeader('X-Content-Type-Options', 'nosniff');
             $csp = (string) $response->headers->get('Content-Security-Policy');
             $this->assertStringContainsString("script-src 'self'", $csp);
+            $this->assertStringContainsString("frame-src 'self' https://www.google.com https://maps.google.com", $csp);
             $this->assertStringNotContainsString("'unsafe-inline'", $csp);
         }
+    }
+
+    public function test_about_page_contains_redesigned_sections(): void
+    {
+        $response = $this->get('/about');
+
+        $response->assertStatus(200);
+        $response->assertSee('WHO WE ARE', false);
+        $response->assertSee('Builds Skills.', false);
+        $response->assertSee('Move Business Forward.', false);
+        $response->assertSee('Our Story', false);
+        $response->assertSee('What Sets Us Apart', false);
+        $response->assertSee('Our Learning &amp; Technology Focus', false);
+        $response->assertSee('Our Approach', false);
+        $response->assertSee('Talk to Our Team', false);
+
+        $servicesResponse = $this->get('/services');
+        $servicesResponse->assertStatus(200);
+        $servicesResponse->assertSee('kts-services-hero', false);
+        $servicesResponse->assertSee('Technology &amp; Software Services', false);
     }
 
     public function test_homepage_contains_new_ui_elements_and_3_second_modal_config(): void
@@ -85,7 +106,14 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $contactResponse->assertSee('+91 70489 93705', false);
         $contactResponse->assertDontSee('98765 43210', false);
         $contactResponse->assertSee('id="contact_email"', false);
+        $contactResponse->assertSee('id="contact_enquiry_type"', false);
+        $contactResponse->assertSee('id="contact_course"', false);
+        $contactResponse->assertSee('id="contact_preferred_mode"', false);
         $contactResponse->assertSee('id="contact_message"', false);
+        $contactResponse->assertSee('https://www.google.com/maps/embed?pb=', false);
+        $contactResponse->assertSee('https://maps.app.goo.gl/FFV3PcSzD3w8wTBh6', false);
+        $contactResponse->assertSee('Our Location', false);
+        $contactResponse->assertDontSee('style="border:0;"', false);
     }
 
     public function test_captcha_endpoint_returns_non_cacheable_svg_and_stores_hmac_hash(): void
@@ -223,13 +251,29 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $session = $this->app['session']->driver();
         $code = $captchaService->generate($session);
 
+        // Missing required enquiry_type must fail validation cleanly
+        $invalidRes = $this->from('/contact')
+            ->withSession($session->all())
+            ->post('/contact', [
+                'full_name' => 'Priya Verma',
+                'mobile' => '9876543210',
+                'course' => 'AI & Data Science',
+                'captcha' => $code,
+                'website' => '',
+            ]);
+        $invalidRes->assertRedirect('/contact');
+        $invalidRes->assertSessionHasErrors(['enquiry_type']);
+
+        $freshCode = $captchaService->generate($session);
         $response = $this->withSession($session->all())->post('/contact', [
             'full_name' => 'Priya Verma',
             'mobile' => '9876543210',
             'email' => 'priya@example.com',
-            'course' => 'Data Science with AI',
+            'enquiry_type' => 'Training Program Enquiry',
+            'course' => 'AI & Data Science',
+            'preferred_contact_mode' => 'WhatsApp',
             'message' => '<script>alert(1)</script>Need weekend batch details.',
-            'captcha' => $code,
+            'captcha' => $freshCode,
             'website' => '',
         ]);
 
@@ -237,10 +281,15 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $response->assertSessionHas('contact_success');
 
         $this->assertTrue(Schema::hasColumn('contact_messages', 'email'));
+        $this->assertTrue(Schema::hasColumn('contact_messages', 'enquiry_type'));
+        $this->assertTrue(Schema::hasColumn('contact_messages', 'preferred_contact_mode'));
         $saved = ContactMessage::query()->firstOrFail();
         $this->assertSame('Priya Verma', $saved->full_name);
         $this->assertSame('9876543210', $saved->mobile);
         $this->assertSame('priya@example.com', $saved->email);
+        $this->assertSame('Training Program Enquiry', $saved->enquiry_type);
+        $this->assertSame('AI & Data Science', $saved->course);
+        $this->assertSame('WhatsApp', $saved->preferred_contact_mode);
         $this->assertSame('alert(1)Need weekend batch details.', $saved->message);
     }
 
@@ -330,8 +379,14 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
             'Congratulations, Shyam Kumar! Your Career Transformation registration has been submitted successfully.',
             $flashMessage
         );
-        $this->get('/career-transformation')
+        $this->withSession(['registration_success' => $flashMessage])
+            ->get('/career-transformation')
             ->assertStatus(200)
+            ->assertSee('data-swal-auto="1"', false)
+            ->assertSee('data-swal-title="Registration Successfully"', false)
+            ->assertSee('data-swal-timer="5000"', false)
+            ->assertSee('id="ktsSwalBackdrop"', false)
+            ->assertSee('Registration Successfully', false)
             ->assertDontSee('kts-btn-view-doc', false)
             ->assertDontSee('kts-btn-download-doc', false)
             ->assertDontSee('id="reg_photo"', false);
@@ -620,7 +675,9 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
             'full_name' => 'Neha Singh',
             'mobile' => '7048993705',
             'email' => 'neha@example.com',
+            'enquiry_type' => 'Training Program Enquiry',
             'course' => 'AI & Data Science',
+            'preferred_contact_mode' => 'Phone Call',
             'message' => 'Please share batch timing.',
             'captcha' => $code2,
             'website' => '',

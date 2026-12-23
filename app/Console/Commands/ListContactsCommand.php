@@ -18,7 +18,7 @@ class ListContactsCommand extends Command
         $contacts = ContactMessage::query()
             ->latest('id')
             ->limit($limit)
-            ->get(['id', 'full_name', 'mobile', 'email', 'course', 'status', 'created_at']);
+            ->get(['id', 'full_name', 'mobile', 'email', 'enquiry_type', 'course', 'preferred_contact_mode', 'status', 'created_at']);
 
         if ($contacts->isEmpty()) {
             $this->info('No contact messages recorded yet.');
@@ -27,13 +27,15 @@ class ListContactsCommand extends Command
         }
 
         $this->table(
-            ['ID', 'Full Name', 'Mobile', 'Email', 'Course', 'Status', 'Submitted At'],
+            ['ID', 'Full Name', 'Mobile', 'Email', 'Enquiry Type', 'Program / Service', 'Contact Mode', 'Status', 'Submitted At'],
             $contacts->map(fn (ContactMessage $c) => [
                 $c->id,
                 $c->full_name,
                 $c->mobile,
                 $c->email ?? '-',
+                $c->enquiry_type ?? '-',
                 $c->course,
+                $c->preferred_contact_mode ?? '-',
                 $c->status,
                 $c->created_at?->format('Y-m-d H:i:s'),
             ])->all()
