@@ -3,12 +3,21 @@
 @section('title', 'Campus Training Programs | KtsTechAi')
 
 @section('content')
-    <section class="kts-page-hero">
+    <section class="kts-photo-hero kts-campus-page-hero">
         <div class="kts-container">
-            <h1>Campus Training &amp; Career Programs</h1>
-            <p>
-                Industry-focused hands-on training in AI &amp; GenAI, Full Stack Engineering, AI-Powered Testing, and Six Month Live Projects built for students and freshers.
-            </p>
+            <div class="kts-photo-hero-inner">
+                <div class="kts-hero-kicker">
+                    <span class="kts-accent-slash" aria-hidden="true"></span>
+                    <span>CAMPUS TRAINING</span>
+                </div>
+                <h1 class="kts-photo-hero-title">
+                    Campus Training &amp;<br>
+                    <span class="text-lime">Career Programs.</span>
+                </h1>
+                <p class="kts-photo-hero-sub">
+                    Industry-focused hands-on training in AI &amp; GenAI, Full Stack Engineering, AI-Powered Testing, and Six Month Live Projects built for students and freshers.
+                </p>
+            </div>
         </div>
     </section>
 

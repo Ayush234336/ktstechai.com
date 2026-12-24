@@ -293,6 +293,40 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // Clear field validation red state automatically once the user enters or picks a value
+    const clearFieldErrorState = (control) => {
+        if (!control) return;
+
+        let isFilled = false;
+        if (control.type === 'checkbox') {
+            isFilled = control.checked;
+        } else if (control.type === 'radio') {
+            const scope = control.form || document;
+            isFilled = Boolean(scope.querySelector(`input[name="${control.name}"]:checked`));
+        } else {
+            isFilled = control.value.trim() !== '';
+        }
+
+        if (!isFilled) return;
+
+        if (control.type === 'radio' && control.form) {
+            control.form.querySelectorAll(`input[name="${control.name}"]`).forEach((radio) => {
+                radio.classList.remove('is-invalid');
+            });
+        } else {
+            control.classList.remove('is-invalid');
+        }
+
+        const errorContainer = control.closest(
+            '.kts-form-group, .kts-reg-captcha-box, .kts-reg-declaration, .kts-reg-top-field'
+        );
+        if (errorContainer) {
+            errorContainer.querySelectorAll('.kts-field-error').forEach((errSpan) => {
+                errSpan.textContent = '';
+            });
+        }
+    };
+
     // Optional "Same as Current Address" copy helper on Career Registration form
     const sameAsCurrentCheckbox = document.getElementById('regSameAsCurrent');
     if (sameAsCurrentCheckbox) {
@@ -307,13 +341,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const permanentCountry = document.getElementById('reg_permanent_country');
         const permanentPin = document.getElementById('reg_permanent_pin');
 
+        const addressPairs = [
+            [currentStreet, permanentStreet],
+            [currentCity, permanentCity],
+            [currentState, permanentState],
+            [currentCountry, permanentCountry],
+            [currentPin, permanentPin],
+        ];
+
         const syncPermanentAddress = () => {
             if (!sameAsCurrentCheckbox.checked) return;
-            if (permanentStreet && currentStreet) permanentStreet.value = currentStreet.value;
-            if (permanentCity && currentCity) permanentCity.value = currentCity.value;
-            if (permanentState && currentState) permanentState.value = currentState.value;
-            if (permanentCountry && currentCountry) permanentCountry.value = currentCountry.value;
-            if (permanentPin && currentPin) permanentPin.value = currentPin.value;
+            addressPairs.forEach(([sourceField, targetField]) => {
+                if (!sourceField || !targetField) return;
+                targetField.value = sourceField.value;
+                clearFieldErrorState(targetField);
+            });
         };
 
         sameAsCurrentCheckbox.addEventListener('change', syncPermanentAddress);
@@ -343,6 +385,57 @@ document.addEventListener('DOMContentLoaded', () => {
             input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
         });
     });
+
+    document
+        .querySelectorAll('.kts-reg-card form, .kts-contact-form-card form, .kts-campus-form-card form')
+        .forEach((formEl) => {
+            formEl.querySelectorAll('input, select, textarea').forEach((control) => {
+                control.addEventListener('input', () => clearFieldErrorState(control));
+                control.addEventListener('change', () => clearFieldErrorState(control));
+            });
+        });
+
+    // Full Reset button on Career Transformation form (clears inputs, validation errors & refreshes captcha)
+    const regResetBtn = document.getElementById('regResetBtn');
+    const regForm = document.querySelector('.kts-reg-card form');
+    if (regResetBtn && regForm) {
+        regResetBtn.addEventListener('click', () => {
+            regForm.querySelectorAll('input, select, textarea').forEach((field) => {
+                if (field.type === 'hidden' || field.name === '_token' || field.name === 'website') {
+                    return;
+                }
+                if (field.type === 'checkbox') {
+                    field.checked = false;
+                } else if (field.type === 'radio') {
+                    field.checked = field.value === 'Student';
+                } else if (field.tagName === 'SELECT') {
+                    field.selectedIndex = 0;
+                } else {
+                    field.value = '';
+                }
+                field.classList.remove('is-invalid');
+            });
+
+            regForm.querySelectorAll('.kts-field-error').forEach((errSpan) => {
+                errSpan.textContent = '';
+            });
+
+            const regCard = regForm.closest('.kts-reg-card');
+            if (regCard) {
+                regCard.querySelectorAll('.kts-form-alert').forEach((alertBox) => {
+                    alertBox.classList.remove('is-visible');
+                });
+            }
+
+            const regCaptchaImg = regForm.querySelector('[data-captcha-img]');
+            refreshAllCaptchas(regCaptchaImg);
+
+            const firstField = document.getElementById('reg_course');
+            if (firstField) {
+                firstField.focus();
+            }
+        });
+    }
 
     // Student Photo live preview on Career Transformation registration form
     if (photoInput && photoPreview && photoPlaceholder) {

@@ -4,10 +4,27 @@ namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\SanitizesSubmissionInput;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreStudentRegistrationRequest extends FormRequest
 {
     use SanitizesSubmissionInput;
+
+    /**
+     * Allowed guardian relationships shown on the Career Transformation registration form.
+     *
+     * @var list<string>
+     */
+    public const RELATIONSHIPS = [
+        'Father',
+        'Mother',
+        'Brother',
+        'Sister',
+        'Spouse',
+        'Uncle',
+        'Aunt',
+        'Other',
+    ];
 
     public function authorize(): bool
     {
@@ -51,10 +68,14 @@ class StoreStudentRegistrationRequest extends FormRequest
             }
         }
 
+        $firstName = $this->cleanString($this->input('first_name'));
+        $lastName = $this->cleanString($this->input('last_name'));
+
         $this->merge([
             'course' => $this->cleanString($this->input('course')),
             'preferred_training_mode' => $this->cleanString($this->input('preferred_training_mode')),
-            'full_name' => $this->cleanString($this->input('full_name')),
+            'first_name' => $firstName,
+            'last_name' => $lastName,
             'date_of_birth' => $cleanNullable('date_of_birth'),
             'mobile' => $this->cleanMobile($this->input('mobile')),
             'whatsapp_number' => $cleanMobileNullable('whatsapp_number'),
@@ -65,6 +86,7 @@ class StoreStudentRegistrationRequest extends FormRequest
             'passing_year' => $cleanNullable('passing_year'),
             'current_status' => $this->cleanString($this->input('current_status')),
             'guardian_name' => $cleanNullable('guardian_name'),
+            'guardian_relationship' => $cleanNullable('guardian_relationship'),
             'guardian_mobile' => $cleanMobileNullable('guardian_mobile'),
             'current_street_address' => $this->cleanString($this->input('current_street_address')),
             'current_city' => $this->cleanString($this->input('current_city')),
@@ -85,13 +107,17 @@ class StoreStudentRegistrationRequest extends FormRequest
     }
 
     /**
-     * @return array<string, array<int, string>>
+     * @return array<string, array<int, mixed>>
      */
     public function rules(): array
     {
-        return array_merge($this->baseSubmissionRules(), [
+        return [
+            'course' => ['required', 'string', 'min:2', 'max:150'],
             'preferred_training_mode' => ['required', 'string', 'max:80'],
+            'first_name' => ['required', 'string', 'min:2', 'max:60', "regex:/^[\\p{L}\\s.'-]+$/u"],
+            'last_name' => ['required', 'string', 'min:1', 'max:60', "regex:/^[\\p{L}\\s.'-]+$/u"],
             'date_of_birth' => ['nullable', 'date', 'before:today'],
+            'mobile' => ['required', 'string', 'regex:/^[6-9]\\d{9}$/'],
             'whatsapp_number' => ['nullable', 'string', 'regex:/^[6-9]\\d{9}$/'],
             'email' => ['required', 'string', 'email:rfc', 'max:150'],
             'qualification' => ['required', 'string', 'max:100'],
@@ -100,6 +126,7 @@ class StoreStudentRegistrationRequest extends FormRequest
             'passing_year' => ['required', 'string', 'max:20'],
             'current_status' => ['required', 'string', 'in:Student,Fresher,Working Professional'],
             'guardian_name' => ['required', 'string', 'min:2', 'max:100', "regex:/^[\\p{L}\\s.'-]+$/u"],
+            'guardian_relationship' => ['required', 'string', Rule::in(self::RELATIONSHIPS)],
             'guardian_mobile' => ['required', 'string', 'regex:/^[6-9]\\d{9}$/'],
             'current_street_address' => ['required', 'string', 'min:3', 'max:300'],
             'current_city' => ['required', 'string', 'max:80'],
@@ -117,7 +144,9 @@ class StoreStudentRegistrationRequest extends FormRequest
             'reference_name' => ['nullable', 'string', 'max:100', "regex:/^[\\p{L}\\s.'-]+$/u"],
             'reference_mobile' => ['nullable', 'string', 'regex:/^[6-9]\\d{9}$/'],
             'declaration' => ['accepted'],
-        ]);
+            'captcha' => ['required', 'string', 'size:5', 'alpha_num'],
+            'website' => ['nullable', 'max:0'],
+        ];
     }
 
     /**
@@ -126,7 +155,12 @@ class StoreStudentRegistrationRequest extends FormRequest
     public function messages(): array
     {
         return array_merge($this->baseSubmissionMessages(), [
+            'course.required' => 'Please select a program or course of interest.',
             'preferred_training_mode.required' => 'Please select your preferred training mode.',
+            'first_name.required' => 'Please enter your first name.',
+            'first_name.regex' => 'First name may only contain letters, spaces, dots, hyphens, and apostrophes.',
+            'last_name.required' => 'Please enter your last name.',
+            'last_name.regex' => 'Last name may only contain letters, spaces, dots, hyphens, and apostrophes.',
             'email.required' => 'Please enter your email address.',
             'email.email' => 'Please enter a valid email address.',
             'whatsapp_number.regex' => 'WhatsApp number must be a valid 10-digit mobile number.',
@@ -137,6 +171,8 @@ class StoreStudentRegistrationRequest extends FormRequest
             'current_status.required' => 'Please select your current status.',
             'guardian_name.required' => 'Please enter parent / guardian name.',
             'guardian_name.regex' => 'Parent / guardian name may only contain letters, spaces, dots, hyphens, and apostrophes.',
+            'guardian_relationship.required' => 'Please select parent / guardian relationship.',
+            'guardian_relationship.in' => 'Please select a valid parent / guardian relationship.',
             'guardian_mobile.required' => 'Please enter parent / guardian contact number.',
             'guardian_mobile.regex' => 'Guardian contact number must be a valid 10-digit mobile number.',
             'reference_name.regex' => 'Reference name may only contain letters, spaces, dots, hyphens, and apostrophes.',

@@ -31,6 +31,15 @@ class RegistrationPdfService
 
         $dob = $registration->date_of_birth?->format('d F Y') ?? 'Not provided';
 
+        $firstName = trim((string) ($registration->first_name ?? ''));
+        $lastName = trim((string) ($registration->last_name ?? ''));
+        if ($firstName === '' && $lastName === '' && trim((string) $registration->full_name) !== '') {
+            $parts = preg_split('/\s+/', trim((string) $registration->full_name), 2) ?: [];
+            $firstName = $parts[0] ?? '';
+            $lastName = $parts[1] ?? '';
+        }
+        $studentName = trim($firstName.' '.$lastName) ?: (string) $registration->full_name;
+
         $heardParts = [];
         if ($registration->heard_about !== null && trim($registration->heard_about) !== '') {
             foreach (explode(',', $registration->heard_about) as $item) {
@@ -45,12 +54,14 @@ class RegistrationPdfService
         }
 
         return [
+            'student_name' => $studentName,
             'reference_code' => 'KTS-'.$istTime->format('Y').'-'.str_pad((string) $registration->id, 4, '0', STR_PAD_LEFT),
             'submission_date' => $istTime->format('d F Y, h:i A').' IST',
             'selected_program' => $registration->course,
             'preferred_training_mode' => $registration->preferred_training_mode ?: 'Not provided',
             'personal' => [
-                ['label' => 'Full Name', 'value' => $registration->full_name],
+                ['label' => 'First Name', 'value' => $firstName ?: 'Not provided'],
+                ['label' => 'Last Name', 'value' => $lastName ?: 'Not provided'],
                 ['label' => 'Date of Birth', 'value' => $dob],
                 ['label' => 'Primary Mobile', 'value' => $formatPhone($registration->mobile)],
                 ['label' => 'WhatsApp Number', 'value' => $formatPhone($registration->whatsapp_number)],
@@ -65,6 +76,7 @@ class RegistrationPdfService
             ],
             'guardian' => [
                 'name' => $registration->guardian_name ?: 'Not provided',
+                'relationship' => $registration->guardian_relationship ?: 'Not provided',
                 'mobile' => $formatPhone($registration->guardian_mobile),
             ],
             'current_address' => [
@@ -92,7 +104,8 @@ class RegistrationPdfService
      */
     public function buildFilename(StudentRegistration $registration): string
     {
-        $slugName = preg_replace('/[^A-Za-z0-9]+/', '-', trim($registration->full_name)) ?? 'Student';
+        $displayName = trim(($registration->first_name ?? '').' '.($registration->last_name ?? '')) ?: (string) $registration->full_name;
+        $slugName = preg_replace('/[^A-Za-z0-9]+/', '-', trim($displayName)) ?? 'Student';
         $slugName = trim($slugName, '-') ?: 'Student';
 
         return 'KtsTechAi-Registration-'.$slugName.'.pdf';
@@ -173,8 +186,8 @@ class RegistrationPdfService
         $drawText(self::MARGIN_X + self::CONTENT_WIDTH - $this->approxWidth($rightHeader, 8.8, true), 40.0, $rightHeader, 8.8, true, $tealBar);
 
         $drawText(self::MARGIN_X, 74.0, 'STUDENT REGISTRATION RECORD', 13.5, true, $inkDark);
-        $metaLine = 'Registration ID: '.$data['reference_code'].' | Submission: '.$data['submission_date'];
-        $drawText(self::MARGIN_X, 88.0, $metaLine, 8.2, false, $inkGray);
+        $metaLine = 'Student: '.$data['student_name'].' | ID: '.$data['reference_code'].' | Submission: '.$data['submission_date'];
+        $drawText(self::MARGIN_X, 88.0, $metaLine, 7.8, false, $inkGray);
         $drawLine(self::MARGIN_X, 95.0, self::MARGIN_X + self::CONTENT_WIDTH, 95.0, $borderGray, 0.7);
 
         // ------------------------------------------------------------------
@@ -266,25 +279,31 @@ class RegistrationPdfService
         $drawSectionBar(self::MARGIN_X, $y, self::CONTENT_WIDTH, 19.0, '3. PARENT / GUARDIAN DETAILS');
         $y += 19.0;
 
-        $gNameLines = $this->wrapText($data['guardian']['name'], 140.0, 8.5, false);
+        $gNameLines = $this->wrapText($data['guardian']['name'], 128.0, 8.3, false);
         $gH = max(count($gNameLines), 1) * 11.5 + 10.0;
         $gH = max($gH, 24.0);
         $drawRect(self::MARGIN_X, $y, self::CONTENT_WIDTH, $gH, '1 1 1', $borderGray, 0.55);
 
-        $gC1 = self::MARGIN_X + 110.0;
-        $gC2 = self::MARGIN_X + 266.0;
-        $gC3 = self::MARGIN_X + 368.0;
+        $gC1 = self::MARGIN_X + 76.0;
+        $gC2 = self::MARGIN_X + 216.0;
+        $gC3 = self::MARGIN_X + 278.0;
+        $gC4 = self::MARGIN_X + 350.0;
+        $gC5 = self::MARGIN_X + 412.0;
         $drawLine($gC1, $y, $gC1, $y + $gH, $borderGray, 0.55);
         $drawLine($gC2, $y, $gC2, $y + $gH, $borderGray, 0.55);
         $drawLine($gC3, $y, $gC3, $y + $gH, $borderGray, 0.55);
+        $drawLine($gC4, $y, $gC4, $y + $gH, $borderGray, 0.55);
+        $drawLine($gC5, $y, $gC5, $y + $gH, $borderGray, 0.55);
 
-        $drawText(self::MARGIN_X + 7.0, $y + 11.0, 'Parent / Guardian', 8.2, true, $inkDark);
-        $drawText(self::MARGIN_X + 7.0, $y + 20.5, 'Name', 8.2, true, $inkDark);
+        $drawText(self::MARGIN_X + 6.0, $y + 11.0, 'Guardian', 8.0, true, $inkDark);
+        $drawText(self::MARGIN_X + 6.0, $y + 20.5, 'Name', 8.0, true, $inkDark);
         foreach ($gNameLines as $i => $line) {
-            $drawText($gC1 + 7.0, $y + 14.5 + ($i * 11.5), $line, 8.5, false, $inkMuted);
+            $drawText($gC1 + 6.0, $y + 14.5 + ($i * 11.5), $line, 8.3, false, $inkMuted);
         }
-        $drawText($gC2 + 7.0, $y + 14.5, 'Contact Number', 8.3, true, $inkDark);
-        $drawText($gC3 + 7.0, $y + 14.5, $data['guardian']['mobile'], 8.5, false, $inkMuted);
+        $drawText($gC2 + 6.0, $y + 14.5, 'Relationship', 8.0, true, $inkDark);
+        $drawText($gC3 + 6.0, $y + 14.5, $data['guardian']['relationship'], 8.3, false, $inkMuted);
+        $drawText($gC4 + 6.0, $y + 14.5, 'Contact No.', 8.0, true, $inkDark);
+        $drawText($gC5 + 6.0, $y + 14.5, $data['guardian']['mobile'], 8.3, false, $inkMuted);
 
         $y += $gH + 10.0;
 

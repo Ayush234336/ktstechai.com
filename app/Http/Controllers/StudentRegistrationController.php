@@ -62,11 +62,14 @@ class StudentRegistrationController extends Controller
 
         $heardList = $validated['heard_about'] ?? [];
         $heardText = $heardList !== [] ? implode(', ', $heardList) : null;
+        $computedFullName = trim($validated['first_name'].' '.$validated['last_name']);
 
         $registration = new StudentRegistration([
             'course' => $validated['course'],
             'preferred_training_mode' => $validated['preferred_training_mode'],
-            'full_name' => $validated['full_name'],
+            'first_name' => $validated['first_name'],
+            'last_name' => $validated['last_name'],
+            'full_name' => $computedFullName,
             'date_of_birth' => $validated['date_of_birth'] ?? null,
             'mobile' => $normalizedMobile,
             'whatsapp_number' => $validated['whatsapp_number'] ?? null,
@@ -77,6 +80,7 @@ class StudentRegistrationController extends Controller
             'passing_year' => $validated['passing_year'] ?? null,
             'current_status' => $validated['current_status'],
             'guardian_name' => $validated['guardian_name'] ?? null,
+            'guardian_relationship' => $validated['guardian_relationship'] ?? null,
             'guardian_mobile' => $validated['guardian_mobile'] ?? null,
             'current_street_address' => $validated['current_street_address'],
             'current_city' => $validated['current_city'],

@@ -67,7 +67,24 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $servicesResponse = $this->get('/services');
         $servicesResponse->assertStatus(200);
         $servicesResponse->assertSee('kts-services-hero', false);
-        $servicesResponse->assertSee('Technology &amp; Software Services', false);
+        $servicesResponse->assertSee('OUR SERVICES', false);
+        $servicesResponse->assertSee('Software Services', false);
+
+        $trainingsResponse = $this->get('/trainings');
+        $trainingsResponse->assertStatus(200);
+        $trainingsResponse->assertSee('kts-campus-page-hero', false);
+        $trainingsResponse->assertSee('CAMPUS TRAINING', false);
+        $trainingsResponse->assertSee('Career Programs.', false);
+
+        $contactHeroRes = $this->get('/contact');
+        $contactHeroRes->assertStatus(200);
+        $contactHeroRes->assertSee('WE&rsquo;RE HERE TO HELP', false);
+        $contactHeroRes->assertSee('Expert Guidance.', false);
+
+        $careerHeroRes = $this->get('/career-transformation');
+        $careerHeroRes->assertStatus(200);
+        $careerHeroRes->assertSee('CAREER TRANSFORMATION PROGRAM', false);
+        $careerHeroRes->assertSee('Student Registration.', false);
     }
 
     public function test_homepage_contains_new_ui_elements_and_3_second_modal_config(): void
@@ -83,7 +100,7 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $response->assertSee('js/app.js?v=', false);
         $response->assertSee('favicon.ico', false);
         $response->assertSee('Technology Training &amp; Digital Solutions', false);
-        $response->assertSee('Future-Ready Career', false);
+        $response->assertSee('<span class="text-lime">Future-Ready Career</span>', false);
         $response->assertSee('Career Transformation', false);
         $response->assertSee('Six Months Live Project', false);
         $response->assertSee('Let&rsquo;s Talk About Your Career Goals', false);
@@ -298,11 +315,10 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $captchaService = app(CaptchaService::class);
         $session = $this->app['session']->driver();
 
-        // Preferred training mode & current status are required in v3 registration form
+        // Required fields in registration form (First Name, Last Name, Relationship, Mode, Educational, Guardian)
         $badCode = $captchaService->generate($session);
         $badResponse = $this->withSession($session->all())->post('/career-transformation', [
             'course' => 'Full Stack Development',
-            'full_name' => 'Ananya Gupta',
             'mobile' => '7048993705',
             'email' => 'ananya@example.com',
             'current_street_address' => 'Sector 4, Greater Noida West',
@@ -321,23 +337,27 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         ]);
         $badResponse->assertSessionHasErrors([
             'preferred_training_mode',
+            'first_name',
+            'last_name',
             'qualification',
             'specialization',
             'college',
             'passing_year',
             'current_status',
             'guardian_name',
+            'guardian_relationship',
             'guardian_mobile',
         ]);
         $this->assertDatabaseCount('student_registrations', 0);
 
-        // Full v3 submission persists cleanly with zero photo upload
+        // Full submission persists cleanly with First Name, Last Name, Relationship & zero photo upload
         $goodCode = $captchaService->generate($session);
 
         $okResponse = $this->withSession($session->all())->post('/career-transformation', [
             'course' => 'AI-Powered Software Testing',
             'preferred_training_mode' => 'Online (Live Interactive)',
-            'full_name' => 'Shyam Kumar',
+            'first_name' => 'Shyam',
+            'last_name' => 'Kumar',
             'date_of_birth' => '1996-11-10',
             'mobile' => '99999 99999',
             'whatsapp_number' => '9911201061',
@@ -348,6 +368,7 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
             'passing_year' => '2025',
             'current_status' => 'Fresher',
             'guardian_name' => 'Shyam Singh',
+            'guardian_relationship' => 'Father',
             'guardian_mobile' => '8888888888',
             'current_street_address' => 'Gaur City',
             'current_city' => 'Greater Noida West',
@@ -386,13 +407,24 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
             ->assertSee('data-swal-title="Registration Successfully"', false)
             ->assertSee('data-swal-timer="5000"', false)
             ->assertSee('id="ktsSwalBackdrop"', false)
+            ->assertSee('id="reg_first_name"', false)
+            ->assertSee('id="reg_last_name"', false)
+            ->assertSee('id="reg_guardian_relationship"', false)
+            ->assertSee('id="reg_training_mode"', false)
+            ->assertSee('id="regResetBtn"', false)
+            ->assertSee('<span>Reset</span>', false)
+            ->assertSee('<span>Submit</span>', false)
+            ->assertSee('kts-heard-grid', false)
             ->assertSee('Registration Successfully', false)
             ->assertDontSee('kts-btn-view-doc', false)
             ->assertDontSee('kts-btn-download-doc', false)
             ->assertDontSee('id="reg_photo"', false);
 
         $saved = StudentRegistration::query()->firstOrFail();
+        $this->assertSame('Shyam', $saved->first_name);
+        $this->assertSame('Kumar', $saved->last_name);
         $this->assertSame('Shyam Kumar', $saved->full_name);
+        $this->assertSame('Father', $saved->guardian_relationship);
         $this->assertSame('AI-Powered Software Testing', $saved->course);
         $this->assertSame('Online (Live Interactive)', $saved->preferred_training_mode);
         $this->assertSame('BCA / MCA', $saved->qualification);
@@ -428,6 +460,10 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $viewRes->assertSee('4. ADDRESS DETAILS', false);
         $viewRes->assertSee('5. REFERENCE DETAILS', false);
         $viewRes->assertSee('Shyam Kumar', false);
+        $viewRes->assertSee('First Name', false);
+        $viewRes->assertSee('Last Name', false);
+        $viewRes->assertSee('Relationship', false);
+        $viewRes->assertSee('Father', false);
         $viewRes->assertSee('Rahul Sharma', false);
 
         $pdfRes = $this->get($pdfUrl);
@@ -439,7 +475,10 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $this->assertStringContainsString('STUDENT PHOTO', $pdfBytes);
         $this->assertStringContainsString('35 x 45 mm', $pdfBytes);
         $this->assertStringContainsString('Confidential Student Record | Page 1 of 1', $pdfBytes);
+        $this->assertStringContainsString('First Name', $pdfBytes);
+        $this->assertStringContainsString('Last Name', $pdfBytes);
         $this->assertStringContainsString('Shyam Kumar', $pdfBytes);
+        $this->assertStringContainsString('Father', $pdfBytes);
         $this->assertStringContainsString('%%EOF', $pdfBytes);
     }
 
@@ -455,7 +494,8 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $basePayload = [
             'course' => 'Full Stack Development',
             'preferred_training_mode' => 'Online (Live Interactive)',
-            'full_name' => 'Aarav Patel',
+            'first_name' => 'Aarav',
+            'last_name' => 'Patel',
             'mobile' => '9876543210',
             'email' => 'Aarav.Patel@Example.com',
             'qualification' => 'B.Tech / B.E.',
@@ -464,6 +504,7 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
             'passing_year' => '2025',
             'current_status' => 'Student',
             'guardian_name' => 'Suresh Patel',
+            'guardian_relationship' => 'Father',
             'guardian_mobile' => '9123456780',
             'current_street_address' => 'Sector 4, Greater Noida West',
             'current_city' => 'Noida',
@@ -596,6 +637,8 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $reg = new StudentRegistration([
             'course' => 'AI-Powered Software Testing',
             'preferred_training_mode' => 'Hybrid (Online + Offline)',
+            'first_name' => 'Riya',
+            'last_name' => 'Sharma',
             'full_name' => 'Riya Sharma',
             'mobile' => '9000012345',
             'email' => 'riya.sharma@example.com',
@@ -605,6 +648,7 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
             'passing_year' => '2025',
             'current_status' => 'Fresher',
             'guardian_name' => 'Anil Sharma',
+            'guardian_relationship' => 'Father',
             'guardian_mobile' => '9000054321',
             'current_street_address' => 'Flat 204, Knowledge Park Road',
             'current_city' => 'Greater Noida West',
@@ -638,6 +682,9 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $this->assertSame('New Student Registration | AI-Powered Software Testing | Riya Sharma', $mailer->Subject);
         $this->assertStringContainsString('Dear KtsTechAi Team,', $mailer->Body);
         $this->assertStringContainsString('A new student registration has been successfully submitted through the Career Transformation Program.', $mailer->Body);
+        $this->assertStringNotContainsString('Guardian Contact', $mailer->Body);
+        $this->assertStringNotContainsString('First Name', $mailer->Body);
+        $this->assertStringNotContainsString('First Name: Riya', $mailer->AltBody);
         $this->assertStringContainsString('info@ktstechai.com', $mailer->Body);
         $normalizedBody = preg_replace('/\s+/', ' ', $mailer->Body) ?? '';
         $this->assertStringContainsString('> View </a>', $normalizedBody);
@@ -646,6 +693,15 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $this->assertStringContainsString('https://ktstechai.com/career-transformation/record/42/download?signature=xyz', $mailer->Body);
         $this->assertStringContainsString('application/pdf', $mime);
         $this->assertStringContainsString('KtsTechAi-Registration-Riya-Sharma.pdf', $mime);
+
+        $pdfBytes = app(\App\Services\RegistrationPdfService::class)->renderPdf($reg);
+        $this->assertStringContainsString('First Name', $pdfBytes);
+        $this->assertStringContainsString('Last Name', $pdfBytes);
+        $this->assertStringContainsString('Riya', $pdfBytes);
+        $this->assertStringContainsString('Sharma', $pdfBytes);
+        $this->assertStringContainsString('Relationship', $pdfBytes);
+        $this->assertStringContainsString('Father', $pdfBytes);
+        $this->assertStringContainsString('Hybrid \\(Online + Offline\\)', $pdfBytes);
     }
 
     public function test_controllers_invoke_phpmailer_on_all_four_submissions(): void
@@ -687,7 +743,8 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $this->withSession($session->all())->post('/career-transformation', [
             'course' => 'Full Stack Development',
             'preferred_training_mode' => 'Online (Live Interactive)',
-            'full_name' => 'Karan Verma',
+            'first_name' => 'Karan',
+            'last_name' => 'Verma',
             'mobile' => '7048993705',
             'email' => 'karan@example.com',
             'qualification' => 'BCA / MCA',
@@ -696,6 +753,7 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
             'passing_year' => '2025',
             'current_status' => 'Fresher',
             'guardian_name' => 'Rajesh Verma',
+            'guardian_relationship' => 'Father',
             'guardian_mobile' => '9876543210',
             'current_street_address' => 'Sector 4, Noida',
             'current_city' => 'Noida',

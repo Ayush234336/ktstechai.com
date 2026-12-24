@@ -122,11 +122,12 @@ class PhpMailerService
         ?string $viewUrl = null,
         ?string $downloadUrl = null,
     ): PHPMailer {
+        $recordData = $this->registrationPdfService->buildRecordData($registration);
         $safeProgram = $this->stripHeaderBreaks($registration->course);
-        $safeStudent = $this->stripHeaderBreaks($registration->full_name);
+        $safeStudent = $this->stripHeaderBreaks($recordData['student_name']);
         $subject = "New Student Registration | {$safeProgram} | {$safeStudent}";
 
-        $mail = $this->createConfiguredMailer($subject, $registration->email, $registration->full_name);
+        $mail = $this->createConfiguredMailer($subject, $registration->email, $recordData['student_name']);
         $pdfFilename = $this->registrationPdfService->buildFilename($registration);
         $pdfBytes = $this->registrationPdfService->renderPdf($registration);
 

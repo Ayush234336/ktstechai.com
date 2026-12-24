@@ -3,12 +3,21 @@
 @section('title', 'Our Services | KtsTechAi')
 
 @section('content')
-    <section class="kts-page-hero kts-services-hero">
+    <section class="kts-photo-hero kts-services-hero">
         <div class="kts-container">
-            <h1>Technology &amp; Software Services</h1>
-            <p>
-                End-to-end engineering, mobile apps, cloud modernization, digital marketing, and AI automation tailored for growing organizations.
-            </p>
+            <div class="kts-photo-hero-inner">
+                <div class="kts-hero-kicker">
+                    <span class="kts-accent-slash" aria-hidden="true"></span>
+                    <span>OUR SERVICES</span>
+                </div>
+                <h1 class="kts-photo-hero-title">
+                    Technology &amp; <span class="text-lime">Software Services</span><br>
+                    Engineered for <span class="text-lime">Modern Growth.</span>
+                </h1>
+                <p class="kts-photo-hero-sub">
+                    End-to-end engineering, mobile apps, cloud modernization, digital marketing, and AI automation tailored for growing organizations.
+                </p>
+            </div>
         </div>
     </section>
 

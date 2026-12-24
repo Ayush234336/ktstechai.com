@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Student Registration Record - ' . $registration->full_name . ' | KtsTechAi')
+@section('title', 'Student Registration Record - ' . $record['student_name'] . ' | KtsTechAi')
 
 @section('content')
     <section class="kts-section">
@@ -32,7 +32,7 @@
 
                 <div class="kts-record-title-block">
                     <h1>STUDENT REGISTRATION RECORD</h1>
-                    <p>Registration ID: {{ $record['reference_code'] }} | Submission: {{ $record['submission_date'] }}</p>
+                    <p>Student: {{ $record['student_name'] }} | Registration ID: {{ $record['reference_code'] }} | Submission: {{ $record['submission_date'] }}</p>
                 </div>
 
                 <!-- Band 1: PROGRAM / COURSE -->
@@ -89,6 +89,8 @@
                         <tr>
                             <th class="kts-rec-th-sm">Parent / Guardian Name</th>
                             <td>{{ $record['guardian']['name'] }}</td>
+                            <th class="kts-rec-th-sm">Relationship</th>
+                            <td>{{ $record['guardian']['relationship'] }}</td>
                             <th class="kts-rec-th-sm">Contact Number</th>
                             <td>{{ $record['guardian']['mobile'] }}</td>
                         </tr>

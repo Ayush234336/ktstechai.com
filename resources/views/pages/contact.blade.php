@@ -12,10 +12,11 @@
                     <span>WE&rsquo;RE HERE TO HELP</span>
                 </div>
                 <h1 class="kts-photo-hero-title">
-                    Let&rsquo;s Build Your <span class="text-lime">Next Opportunity</span>
+                    Let&rsquo;s Build Your <span class="text-lime">Next Opportunity</span><br>
+                    With <span class="text-lime">Expert Guidance.</span>
                 </h1>
                 <p class="kts-photo-hero-sub">
-                    Talk to KtsTechAi about training programs, campus partnerships, and technology services.
+                    Talk to KtsTechAi about training programs, campus partnerships, and technology services for your career or organization.
                 </p>
             </div>
         </div>

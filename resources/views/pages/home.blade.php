@@ -9,7 +9,7 @@
             <div class="kts-hero-inner">
                 <h1 class="kts-hero-title">
                     Technology Training &amp; Digital Solutions for a
-                    <span class="text-cyan">Future-Ready Career</span>
+                    <span class="text-lime">Future-Ready Career</span>
                 </h1>
                 <p class="kts-hero-subtitle">
                     Upskill with industry-focused programs in AI, Data Science, Software Development and AI-Powered Testing, and get ready for high-demand opportunities.
