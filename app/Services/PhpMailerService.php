@@ -125,7 +125,7 @@ class PhpMailerService
         $recordData = $this->registrationPdfService->buildRecordData($registration);
         $safeProgram = $this->stripHeaderBreaks($registration->course);
         $safeStudent = $this->stripHeaderBreaks($recordData['student_name']);
-        $subject = "New Student Registration | {$safeProgram} | {$safeStudent}";
+        $subject = "New Registration | {$safeStudent} | {$safeProgram}";
 
         $mail = $this->createConfiguredMailer($subject, $registration->email, $recordData['student_name']);
         $pdfFilename = $this->registrationPdfService->buildFilename($registration);

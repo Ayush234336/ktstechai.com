@@ -679,7 +679,7 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $this->assertTrue($mailer->preSend());
         $mime = $mailer->getSentMIMEMessage();
 
-        $this->assertSame('New Student Registration | AI-Powered Software Testing | Riya Sharma', $mailer->Subject);
+        $this->assertSame('New Registration | Riya Sharma | AI-Powered Software Testing', $mailer->Subject);
         $this->assertStringContainsString('Dear KtsTechAi Team,', $mailer->Body);
         $this->assertStringContainsString('A new student registration has been successfully submitted through the Career Transformation Program.', $mailer->Body);
         $this->assertStringNotContainsString('Guardian Contact', $mailer->Body);
