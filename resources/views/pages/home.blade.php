@@ -192,7 +192,42 @@
                         </a>
                     </article>
 
-                    <!-- Card 4: Other IT Trainings -->
+                    <!-- Card 4: AI-Powered DevOps & Cloud Engineering -->
+                    <article class="kts-offering-card kts-card-lavender">
+                        <div class="kts-offering-icon" aria-hidden="true">
+                            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/>
+                            </svg>
+                        </div>
+                        <h4 class="kts-offering-title">AI-Powered DevOps &amp; Cloud Engineering</h4>
+                        <p class="kts-offering-desc">
+                            Learn DevOps, CI/CD, Docker, Kubernetes, Terraform and cloud deployment with AI.
+                        </p>
+                        <a href="{{ route('programs.devops-cloud') }}" class="kts-btn-explore kts-btn-explore-purple">
+                            <span>Explore More</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                    </article>
+
+                    <!-- Card 5: AI-Powered Python & Intelligent Automation -->
+                    <article class="kts-offering-card kts-card-cyan">
+                        <div class="kts-offering-icon" aria-hidden="true">
+                            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M11.9 2C7.4 2 7.7 3.9 7.7 3.9v2h4.3v.6H6S2 6.1 2 11.7s3.4 5.4 3.4 5.4h1.9v-2.6s-.1-3.4 3.3-3.4h4.2s3.2.1 3.2-3.1V4.8S18.5 2 11.9 2zm-2.3 1.7a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7z" fill="#2563EB"/>
+                                <path d="M12.1 22c4.5 0 4.2-1.9 4.2-1.9v-2h-4.3v-.6h6s4 .4 4-5.2-3.4-5.4-3.4-5.4h-1.9v2.6s.1 3.4-3.3 3.4H9.2s-3.2-.1-3.2 3.1v3.2S5.5 22 12.1 22zm2.3-1.7a.85.85 0 1 1 0-1.7.85.85 0 0 1 0 1.7z" fill="#FACC15"/>
+                            </svg>
+                        </div>
+                        <h4 class="kts-offering-title">AI-Powered Python &amp; Intelligent Automation</h4>
+                        <p class="kts-offering-desc">
+                            Master Python, build intelligent applications and automate real-world workflows with AI.
+                        </p>
+                        <a href="{{ route('programs.python-automation') }}" class="kts-btn-explore kts-btn-explore-cyan">
+                            <span>Explore More</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                    </article>
+
+                    <!-- Card 6: Other IT Trainings -->
                     <article class="kts-offering-card kts-card-lavender">
                         <div class="kts-offering-icon" aria-hidden="true">
                             <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">

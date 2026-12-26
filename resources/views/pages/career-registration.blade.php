@@ -31,7 +31,7 @@
                         data-swal-auto="1"
                         data-swal-title="Registration Successfully"
                         data-swal-message="{{ session('registration_success') }}"
-                        data-swal-timer="5000"
+                        data-swal-timer="10000"
                     >
                         {{ session('registration_success') }}
                     </div>
@@ -49,7 +49,9 @@
                         'AI-Powered Data Science',
                         'Full Stack Development',
                         'AI-Powered Software Testing',
-                        'AI- Powered DevOps Engineering'
+                        'AI-Powered DevOps & Cloud Engineering',
+                        'AI-Powered Python & Intelligent Automation',
+                        'Other IT Trainings',
                     ];
                     $qualifications = [
                         'B.Tech / B.E.',
@@ -266,8 +268,8 @@
                                     </span>
                                     <select id="reg_passing_year" name="passing_year" class="kts-input kts-select @error('passing_year') is-invalid @enderror" required>
                                         <option value="">Select Passing Year</option>
-                                        <option value="Pursuing" @selected(old('passing_year') === 'Pursuing')>Pursuing</option>
-                                        @for ($yr = 2029; $yr >= 2012; $yr--)
+                                        <!-- <option value="Pursuing" @selected(old('passing_year') === 'Pursuing')>Pursuing</option> -->
+                                        @for ($yr = 2026; $yr >= 2012; $yr--)
                                             <option value="{{ $yr }}" @selected((string) old('passing_year') === (string) $yr)>{{ $yr }}</option>
                                         @endfor
                                     </select>
@@ -626,7 +628,7 @@
                 </div>
                 <h2 id="ktsSwalTitle" class="kts-swal-title">Registration Successfully</h2>
                 <p id="ktsSwalMessage" class="kts-swal-text">{{ session('registration_success') }}</p>
-                <p class="kts-swal-countdown">Auto closing in <strong id="ktsSwalSeconds">5</strong>s</p>
+                <p class="kts-swal-countdown">Auto closing in <strong id="ktsSwalSeconds">10</strong>s</p>
                 <button type="button" id="ktsSwalConfirmBtn" class="kts-swal-confirm-btn">OK</button>
                 <div class="kts-swal-progress-track" aria-hidden="true">
                     <div id="ktsSwalProgressBar" class="kts-swal-progress-bar"></div>

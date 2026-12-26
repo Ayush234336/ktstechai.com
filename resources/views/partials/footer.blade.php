@@ -33,7 +33,8 @@
                     <li><a href="{{ route('programs.ai-data-science') }}" class="kts-footer-link">Data Science with AI</a></li>
                     <li><a href="{{ route('programs.full-stack') }}" class="kts-footer-link">Full Stack Development</a></li>
                     <li><a href="{{ route('programs.ai-testing') }}" class="kts-footer-link">AI Powered Software Testing</a></li>
-                    <li><a href="{{ route('programs.other-it') }}" class="kts-footer-link">PHP Laravel Development</a></li>
+                    <li><a href="{{ route('programs.devops-cloud') }}" class="kts-footer-link">AI-Powered DevOps &amp; Cloud</a></li>
+                    <li><a href="{{ route('programs.python-automation') }}" class="kts-footer-link">AI-Powered Python &amp; Automation</a></li>
                     <li><a href="{{ route('programs.other-it') }}" class="kts-footer-link">Other IT Trainings</a></li>
                 </ul>
             </div>

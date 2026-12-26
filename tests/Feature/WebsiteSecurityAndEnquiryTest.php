@@ -31,6 +31,8 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
             '/programs/ai-data-science',
             '/programs/full-stack-development',
             '/programs/ai-powered-software-testing',
+            '/programs/ai-powered-devops-cloud',
+            '/programs/ai-powered-python-automation',
             '/programs/other-it-trainings',
             '/privacy-policy',
             '/terms-and-conditions',
@@ -109,6 +111,26 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $response->assertSee('id="modal_message"', false);
         $response->assertSee('+91 7048993705', false);
         $response->assertDontSee('98765 43210', false);
+        $response->assertSee('AI-Powered DevOps &amp; Cloud Engineering', false);
+        $response->assertSee('/programs/ai-powered-devops-cloud', false);
+        $response->assertSee('AI-Powered Python &amp; Intelligent Automation', false);
+        $response->assertSee('/programs/ai-powered-python-automation', false);
+
+        $devopsRes = $this->get('/programs/ai-powered-devops-cloud');
+        $devopsRes->assertStatus(200);
+        $devopsRes->assertSee('kts-prog-hero-devops', false);
+        $devopsRes->assertSee('DevOps &amp; Cloud Engineering', false);
+        $devopsRes->assertSee('DevOps Fundamentals &amp; Linux', false);
+        $devopsRes->assertSee('Infrastructure as Code (Terraform)', false);
+        $devopsRes->assertSee('Ready to Build Your DevOps Career?', false);
+
+        $pythonRes = $this->get('/programs/ai-powered-python-automation');
+        $pythonRes->assertStatus(200);
+        $pythonRes->assertSee('kts-prog-hero-python', false);
+        $pythonRes->assertSee('Intelligent Automation', false);
+        $pythonRes->assertSee('1. Python Programming Fundamentals', false);
+        $pythonRes->assertSee('7. RAG, AI Agents &amp; Intelligent Workflows', false);
+        $pythonRes->assertSee('Ready to Build with Python &amp; AI?', false);
     }
 
     public function test_inline_form_pages_disable_auto_enquiry_modal(): void
@@ -397,7 +419,7 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $flashMessage = (string) $this->app['session']->get('registration_success');
         $this->assertStringNotContainsString('#', $flashMessage);
         $this->assertSame(
-            'Congratulations, Shyam Kumar! Your Career Transformation registration has been submitted successfully.',
+            'Congratulations, Shyam Kumar! Your Career Transformation registration has been submitted successfully. Your registration details have been sent to your email address.',
             $flashMessage
         );
         $this->withSession(['registration_success' => $flashMessage])
@@ -405,7 +427,8 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
             ->assertStatus(200)
             ->assertSee('data-swal-auto="1"', false)
             ->assertSee('data-swal-title="Registration Successfully"', false)
-            ->assertSee('data-swal-timer="5000"', false)
+            ->assertSee('data-swal-timer="10000"', false)
+            ->assertSee('Auto closing in <strong id="ktsSwalSeconds">10</strong>s', false)
             ->assertSee('id="ktsSwalBackdrop"', false)
             ->assertSee('id="reg_first_name"', false)
             ->assertSee('id="reg_last_name"', false)
@@ -486,6 +509,7 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
     {
         $mockMailer = Mockery::mock(PhpMailerService::class);
         $mockMailer->shouldReceive('sendRegistrationNotification')->once()->andReturn(true);
+        $mockMailer->shouldReceive('sendStudentRegistrationConfirmation')->once()->andReturn(true);
         $this->app->instance(PhpMailerService::class, $mockMailer);
 
         $captchaService = app(CaptchaService::class);
@@ -704,12 +728,64 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $this->assertStringContainsString('Hybrid \\(Online + Offline\\)', $pdfBytes);
     }
 
+    public function test_student_confirmation_email_uses_welcome_subject_and_registration_summary(): void
+    {
+        config([
+            'mail.from.address' => 'info@ktstechai.com',
+            'mail.from.name' => 'KtsTechAi',
+            'mail.to.address' => 'owner@ktstechai.com',
+            'mail.to.name' => 'KtsTechAi Admin',
+        ]);
+
+        $reg = new StudentRegistration([
+            'course' => 'AI-Powered DevOps & Cloud Engineering',
+            'preferred_training_mode' => 'Online (Live Interactive)',
+            'first_name' => 'Aman',
+            'last_name' => 'Kumar',
+            'full_name' => 'Aman Kumar',
+            'mobile' => '9000012345',
+            'email' => 'aman.student@example.com',
+            'declaration_accepted' => true,
+        ]);
+        $reg->id = 7;
+        $reg->created_at = now();
+
+        /** @var PhpMailerService $service */
+        $service = app(PhpMailerService::class);
+        $studentMailer = $service->buildStudentRegistrationMailer($reg);
+
+        $this->assertTrue($studentMailer->preSend());
+        $toAddresses = array_column($studentMailer->getToAddresses(), 0);
+        $this->assertContains('aman.student@example.com', $toAddresses);
+        $this->assertNotContains('owner@ktstechai.com', $toAddresses);
+
+        $this->assertSame(
+            'Registration Confirmed | Welcome to KtsTechAi Career Transformation Program',
+            $studentMailer->Subject
+        );
+        $this->assertStringContainsString('Dear Aman Kumar,', $studentMailer->Body);
+        $this->assertStringContainsString('Congratulations! Your registration has been successfully submitted.', $studentMailer->Body);
+        $this->assertStringContainsString('Registration ID:', $studentMailer->Body);
+        $this->assertStringContainsString('KTS-', $studentMailer->Body);
+        $this->assertStringContainsString('AI-Powered DevOps &amp; Cloud Engineering', $studentMailer->Body);
+        $this->assertStringContainsString('Online (Live Interactive)', $studentMailer->Body);
+        $this->assertStringContainsString("What's Next?", $studentMailer->Body);
+        $this->assertStringContainsString('Our team will review your registration details.', $studentMailer->Body);
+        $this->assertStringContainsString('Important:', $studentMailer->Body);
+        $this->assertStringContainsString('Please keep your Registration ID safe for all future communication with KtsTechAi.', $studentMailer->Body);
+        $this->assertStringContainsString('https://www.ktstechai.com', $studentMailer->Body);
+        $this->assertStringContainsString('info@ktstechai.com', $studentMailer->Body);
+        $this->assertStringContainsString('+91 7048993705', $studentMailer->Body);
+        $this->assertStringContainsString('Building Skills. Empowering Careers. Creating Opportunities.', $studentMailer->Body);
+    }
+
     public function test_controllers_invoke_phpmailer_on_all_four_submissions(): void
     {
         $mockMailer = Mockery::mock(PhpMailerService::class);
         $mockMailer->shouldReceive('sendEnquiryNotification')->once()->andReturn(true);
         $mockMailer->shouldReceive('sendContactNotification')->once()->andReturn(true);
         $mockMailer->shouldReceive('sendRegistrationNotification')->once()->andReturn(true);
+        $mockMailer->shouldReceive('sendStudentRegistrationConfirmation')->once()->andReturn(true);
         $mockMailer->shouldReceive('sendCampusProposalNotification')->once()->andReturn(true);
         $this->app->instance(PhpMailerService::class, $mockMailer);
 

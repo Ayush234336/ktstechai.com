@@ -167,6 +167,115 @@ class PhpMailerService
     }
 
     /**
+     * Send confirmation email directly to the student after Career Transformation registration.
+     */
+    public function sendStudentRegistrationConfirmation(StudentRegistration $registration): bool
+    {
+        $context = ['type' => 'student_registration_confirmation', 'record_id' => $registration->id];
+        if (! $this->isSmtpConfigured()) {
+            Log::info('PHPMailer student confirmation skipped (SMTP credentials not yet enabled)', $context);
+
+            return false;
+        }
+
+        try {
+            $mailer = $this->buildStudentRegistrationMailer($registration);
+            $mailer->send();
+
+            Log::info('PHPMailer student confirmation email sent successfully', $context);
+
+            return true;
+        } catch (PHPMailerException $e) {
+            Log::warning('PHPMailer student confirmation delivery failed', array_merge($context, [
+                'error' => $e->getMessage(),
+            ]));
+
+            return false;
+        } catch (\Throwable $e) {
+            Log::warning('PHPMailer student confirmation unexpected failure', array_merge($context, [
+                'exception' => $e::class,
+            ]));
+
+            return false;
+        }
+    }
+
+    /**
+     * Build the student-facing Career Transformation confirmation PHPMailer instance.
+     *
+     * @throws PHPMailerException
+     */
+    public function buildStudentRegistrationMailer(StudentRegistration $registration): PHPMailer
+    {
+        $recordData = $this->registrationPdfService->buildRecordData($registration);
+        $firstLast = trim(((string) ($registration->first_name ?? '')).' '.((string) ($registration->last_name ?? '')));
+        $studentName = $firstLast !== '' ? $firstLast : $recordData['student_name'];
+
+        $subject = 'Registration Confirmed | Welcome to KtsTechAi Career Transformation Program';
+        $replyAddress = (string) config('mail.from.address', 'info@ktstechai.com');
+
+        $mail = $this->createConfiguredMailer(
+            subject: $subject,
+            replyToEmail: $replyAddress,
+            replyToName: 'KtsTechAi',
+            recipientEmail: $registration->email,
+            recipientName: $studentName,
+        );
+
+        $registrationCode = (string) $recordData['reference_code'];
+        $selectedProgram = (string) $recordData['selected_program'];
+        $preferredTrainingMode = (string) $recordData['preferred_training_mode'];
+        $submissionDate = (string) $recordData['submission_date'];
+
+        $mail->Body = view('emails.student-registration-confirmation', [
+            'subject' => $subject,
+            'studentName' => $studentName,
+            'registrationCode' => $registrationCode,
+            'selectedProgram' => $selectedProgram,
+            'preferredTrainingMode' => $preferredTrainingMode,
+            'submissionDate' => $submissionDate,
+        ])->render();
+
+        $mail->AltBody = implode("\n", [
+            "Dear {$studentName},",
+            '',
+            'Congratulations! Your registration has been successfully submitted.',
+            '',
+            'Thank you for choosing KtsTechAi as your career development partner. We are delighted to have you register for our Career Transformation Program.',
+            '',
+            'Here are your registration details:',
+            '',
+            "Registration ID: {$registrationCode}",
+            "Program Selected: {$selectedProgram}",
+            "Preferred Training Mode: {$preferredTrainingMode}",
+            "Registration Date: {$submissionDate}",
+            '',
+            "What's Next?",
+            '',
+            '1. Our team will review your registration details.',
+            '2. Our team may contact you regarding the selected program and further formalities.',
+            '3. You will receive relevant program updates and guidance.',
+            '',
+            'Important: Please keep your Registration ID safe for all future communication with KtsTechAi.',
+            '',
+            'We appreciate your interest in KtsTechAi and look forward to supporting your learning journey and career aspirations.',
+            '',
+            'Warm Regards,',
+            '',
+            'Team KtsTechAi',
+            'Career Transformation Program',
+            '',
+            'https://www.ktstechai.com',
+            'info@ktstechai.com',
+            '+91 7048993705',
+            '',
+            'Building Skills. Empowering Careers. Creating Opportunities.',
+        ]);
+
+        return $mail;
+    }
+
+    /**
      * Send notification email for a Six Month Live Projects Campus Proposal request.
      */
     public function sendCampusProposalNotification(CampusProposal $proposal): bool
@@ -232,6 +341,8 @@ class PhpMailerService
         string $subject,
         ?string $replyToEmail = null,
         ?string $replyToName = null,
+        ?string $recipientEmail = null,
+        ?string $recipientName = null,
     ): PHPMailer {
         $mail = new PHPMailer(true);
         $mail->CharSet = 'UTF-8';
@@ -264,8 +375,17 @@ class PhpMailerService
 
         $fromAddress = $this->sanitizeEmail((string) config('mail.from.address', 'info@ktstechai.com')) ?? 'info@ktstechai.com';
         $fromName = $this->stripHeaderBreaks((string) config('mail.from.name', 'KtsTechAi'));
-        $toAddress = $this->sanitizeEmail((string) config('mail.to.address', $fromAddress)) ?? $fromAddress;
-        $toName = $this->stripHeaderBreaks((string) config('mail.to.name', 'KtsTechAi'));
+        if ($recipientEmail !== null) {
+            $safeRecipient = $this->sanitizeEmail($recipientEmail);
+            if ($safeRecipient === null) {
+                throw new PHPMailerException('Invalid recipient email address.');
+            }
+            $toAddress = $safeRecipient;
+            $toName = $this->stripHeaderBreaks((string) ($recipientName ?? 'Student'));
+        } else {
+            $toAddress = $this->sanitizeEmail((string) config('mail.to.address', $fromAddress)) ?? $fromAddress;
+            $toName = $this->stripHeaderBreaks((string) config('mail.to.name', 'KtsTechAi'));
+        }
 
         // Always send From our authenticated domain address (prevents spoofing / SPF failures)
         $mail->setFrom($fromAddress, $fromName);

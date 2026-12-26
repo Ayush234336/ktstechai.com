@@ -133,6 +133,8 @@
                             <option value="AI &amp; Data Science">AI &amp; Data Science</option>
                             <option value="Full Stack Development">Full Stack Development</option>
                             <option value="AI-Powered Software Testing">AI-Powered Software Testing</option>
+                            <option value="AI-Powered DevOps &amp; Cloud Engineering">AI-Powered DevOps &amp; Cloud Engineering</option>
+                            <option value="AI-Powered Python &amp; Intelligent Automation">AI-Powered Python &amp; Intelligent Automation</option>
                             <option value="Six Months Live Projects">Six Months Live Projects</option>
                             <option value="PHP &amp; Laravel Development">PHP &amp; Laravel Development</option>
                             <option value="Other IT Trainings">Other IT Trainings</option>

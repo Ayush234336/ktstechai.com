@@ -112,6 +112,7 @@ class StudentRegistrationController extends Controller
         $downloadUrl = URL::signedRoute('career.registration.pdf', ['registration' => $registration->id]);
 
         $mailer->sendRegistrationNotification($registration, $viewUrl, $downloadUrl);
+        $mailer->sendStudentRegistrationConfirmation($registration);
 
         Log::info('KtsTechAi student registration submitted', [
             'registration_id' => $registration->id,
@@ -120,7 +121,7 @@ class StudentRegistrationController extends Controller
 
         return back()->with(
             'registration_success',
-            'Congratulations, '.$registration->full_name.'! Your Career Transformation registration has been submitted successfully.'
+            'Congratulations, '.$registration->full_name.'! Your Career Transformation registration has been submitted successfully. Your registration details have been sent to your email address.'
         );
     }
 

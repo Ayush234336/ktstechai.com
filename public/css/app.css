@@ -790,11 +790,11 @@ textarea {
     box-shadow: 0 3px 8px rgba(4, 76, 84, 0.14);
 }
 
-/* Training Cards (4-Column Pastel Grid) */
+/* Training Cards (3x2 Pastel Grid) */
 .kts-offerings-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
 }
 
 .kts-offering-card {
@@ -831,6 +831,11 @@ textarea {
 .kts-card-lavender {
     background: linear-gradient(180deg, #F5F3FF 0%, #EDE9FE 100%);
     border-color: #DDD6FE;
+}
+
+.kts-card-cyan {
+    background: linear-gradient(180deg, #ECFEFF 0%, #D9F7FF 100%);
+    border-color: #A5F3FC;
 }
 
 .kts-offering-icon {
@@ -894,6 +899,11 @@ textarea {
 .kts-btn-explore-purple {
     background: linear-gradient(180deg, #EDE9FE 0%, #C4B5FD 100%);
     border-color: #A78BFA;
+}
+
+.kts-btn-explore-cyan {
+    background: linear-gradient(180deg, #CFFAFE 0%, #67E8F9 100%);
+    border-color: #22D3EE;
 }
 
 /* Services Grid (4 Cards) */
@@ -1663,7 +1673,6 @@ textarea {
 }
 
 .kts-reg-program-top .kts-select {
-    display: block;
     width: 100%;
     max-width: 100%;
 }
@@ -2106,6 +2115,55 @@ textarea {
     color: #FFFFFF;
 }
 
+.kts-prog-hero-devops {
+    background-color: #024F5A;
+    background-image:
+        linear-gradient(90deg, rgba(2, 74, 86, 0.56) 0%, rgba(2, 79, 90, 0.24) 44%, rgba(2, 79, 90, 0) 60%),
+        url('/images/devops-banner.jpg');
+    padding: 44px 0 60px;
+}
+
+.kts-prog-hero-devops .kts-prog-hero-inner {
+    max-width: 500px;
+}
+
+.kts-prog-hero-devops .kts-prog-title {
+    font-size: clamp(1.75rem, 2.75vw, 2.32rem);
+}
+
+.kts-prog-hero-python {
+    background-color: #024F5A;
+    background-image:
+        linear-gradient(90deg, rgba(2, 74, 86, 0.56) 0%, rgba(2, 79, 90, 0.24) 44%, rgba(2, 79, 90, 0) 60%),
+        url('/images/python-banner.jpg');
+    padding: 44px 0 60px;
+}
+
+.kts-prog-hero .kts-hero-actions {
+    margin-top: 22px;
+}
+
+.kts-btn-prog-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1.5px solid rgba(255, 255, 255, 0.72);
+    cursor: pointer;
+    transition: background-color 0.16s ease, transform 0.16s ease;
+}
+
+.kts-btn-prog-outline:hover {
+    background: rgba(255, 255, 255, 0.18);
+    transform: translateY(-1px);
+}
+
 .kts-prog-hero-inner {
     max-width: 630px;
 }
@@ -2275,6 +2333,71 @@ textarea {
 .kts-modules-count-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .kts-modules-count-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .kts-modules-count-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+
+.kts-modules-grid-4-3 {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.kts-modules-grid-4-3 .kts-module-card:nth-child(-n+4) {
+    grid-column: span 3;
+}
+
+.kts-modules-grid-4-3 .kts-module-card:nth-child(n+5) {
+    grid-column: span 4;
+}
+
+.kts-prog-cta-banner {
+    margin-top: 28px;
+    border-radius: 18px;
+    padding: 28px 32px;
+    background: linear-gradient(108deg, #023F47 0%, #055E68 55%, #034A53 100%);
+    color: #FFFFFF;
+    text-align: center;
+    box-shadow: 0 16px 34px rgba(3, 62, 69, 0.18);
+}
+
+.kts-prog-cta-banner h2 {
+    margin: 0 0 8px;
+    font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+    font-weight: 800;
+    color: #FFFFFF;
+}
+
+.kts-prog-cta-banner p {
+    margin: 0 auto 18px;
+    max-width: 680px;
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: rgba(241, 245, 249, 0.92);
+}
+
+.kts-prog-cta-banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.kts-btn-lime-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 24px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #D9F99D 0%, #84CC16 100%);
+    color: var(--kts-ink-900);
+    font-size: 0.94rem;
+    font-weight: 800;
+    box-shadow: 0 8px 20px rgba(132, 204, 22, 0.28);
+    transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.kts-btn-lime-cta:hover {
+    transform: translateY(-1px);
+    filter: brightness(0.98);
+}
 
 .kts-other-grid-4 {
     display: grid;
@@ -3365,6 +3488,27 @@ a.kts-contact-info-val:hover {
         padding: 36px 0 58px;
     }
 
+    .kts-prog-hero-devops {
+        background-image:
+            linear-gradient(180deg, rgba(2, 66, 77, 0.94) 0%, rgba(2, 74, 86, 0.89) 65%, rgba(2, 79, 90, 0.82) 100%),
+            url('/images/devops-banner.jpg');
+    }
+
+    .kts-prog-hero-python {
+        background-image:
+            linear-gradient(180deg, rgba(2, 66, 77, 0.94) 0%, rgba(2, 74, 86, 0.89) 65%, rgba(2, 79, 90, 0.82) 100%),
+            url('/images/python-banner.jpg');
+    }
+
+    .kts-modules-grid-4-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .kts-modules-grid-4-3 .kts-module-card:nth-child(-n+4),
+    .kts-modules-grid-4-3 .kts-module-card:nth-child(n+5) {
+        grid-column: span 1;
+    }
+
     .kts-about-hero {
         background-image:
             linear-gradient(180deg, rgba(2, 82, 91, 0.88) 0%, rgba(2, 82, 91, 0.76) 65%, rgba(2, 82, 91, 0.64) 100%),
@@ -3565,6 +3709,7 @@ a.kts-contact-info-val:hover {
     .kts-modules-count-5,
     .kts-modules-count-6,
     .kts-modules-count-7,
+    .kts-modules-grid-4-3,
     .kts-modal-grid-2,
     .kts-reg-grid-2,
     .kts-addr-mini-grid-2,
@@ -3886,7 +4031,7 @@ a.kts-contact-info-val:hover {
 }
 
 /* ==========================================================================
-   SweetAlert Registration Success Modal (5-Second Auto-Close Timer)
+   SweetAlert Registration Success Modal (10-Second Auto-Close Timer)
    ========================================================================== */
 
 .kts-swal-backdrop {
@@ -4005,7 +4150,7 @@ a.kts-contact-info-val:hover {
 }
 
 .kts-swal-progress-bar.is-animating {
-    animation: ktsSwalProgress 5s linear forwards;
+    animation: ktsSwalProgress 10s linear forwards;
 }
 
 @keyframes ktsSwalProgress {

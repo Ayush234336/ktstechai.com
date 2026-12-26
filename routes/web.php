@@ -18,6 +18,8 @@ Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 Route::get('/programs/ai-data-science', [PageController::class, 'aiDataScience'])->name('programs.ai-data-science');
 Route::get('/programs/full-stack-development', [PageController::class, 'fullStack'])->name('programs.full-stack');
 Route::get('/programs/ai-powered-software-testing', [PageController::class, 'aiTesting'])->name('programs.ai-testing');
+Route::get('/programs/ai-powered-devops-cloud', [PageController::class, 'devopsCloud'])->name('programs.devops-cloud');
+Route::get('/programs/ai-powered-python-automation', [PageController::class, 'pythonAutomation'])->name('programs.python-automation');
 Route::get('/programs/other-it-trainings', [PageController::class, 'otherIt'])->name('programs.other-it');
 
 // Campus Training -> Six Month Live Projects
