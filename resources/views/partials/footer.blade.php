@@ -65,7 +65,7 @@
                                 <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
                             </svg>
                         </span>
-                        <span>KtsTechAi, Shahmal Pahalwan Complex, Near Gaur City, Sector-4, Greater Noida West &ndash; 201301</span>
+                        <span>Shop No - 02 , Shahmal Pahalwan Complex, Near Gaur City, Sector-4, Greater Noida West, Gautam Buddha Nagar, UP &ndash;201301 </span>
                     </li>
                 </ul>
             </div>

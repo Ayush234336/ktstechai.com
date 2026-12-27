@@ -6,7 +6,6 @@
     <section class="kts-prog-hero kts-prog-hero-other">
         <div class="kts-container">
             <div class="kts-prog-hero-inner">
-                <span class="kts-prog-yellow-pill">Career Transformation Program</span>
                 <h1 class="kts-prog-title">
                     Other IT
                     <span class="text-cyan">Trainings</span>

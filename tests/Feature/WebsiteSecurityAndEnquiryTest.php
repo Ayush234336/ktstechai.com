@@ -49,6 +49,7 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
             $this->assertStringContainsString("script-src 'self'", $csp);
             $this->assertStringContainsString("frame-src 'self' https://www.google.com https://maps.google.com", $csp);
             $this->assertStringNotContainsString("'unsafe-inline'", $csp);
+            $this->assertStringNotContainsString('career transformation program', strtolower((string) $response->getContent()));
         }
     }
 
@@ -85,8 +86,8 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
 
         $careerHeroRes = $this->get('/career-transformation');
         $careerHeroRes->assertStatus(200);
-        $careerHeroRes->assertSee('CAREER TRANSFORMATION PROGRAM', false);
         $careerHeroRes->assertSee('Student Registration.', false);
+        $careerHeroRes->assertDontSee('CAREER TRANSFORMATION PROGRAM', false);
     }
 
     public function test_homepage_contains_new_ui_elements_and_3_second_modal_config(): void

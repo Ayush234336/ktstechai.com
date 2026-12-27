@@ -7,7 +7,9 @@
     <section class="kts-prog-hero kts-prog-hero-{{ $program['heroStyle'] }}">
         <div class="kts-container">
             <div class="kts-prog-hero-inner">
-                <span class="kts-prog-yellow-pill">{{ $program['badge'] }}</span>
+                @if (! empty($program['badge']))
+                    <span class="kts-prog-yellow-pill">{{ $program['badge'] }}</span>
+                @endif
                 <h1 class="kts-prog-title">
                     {{ $program['titleMain'] }}@if (! empty($program['titleBreak']))<br>@endif
                     <span class="text-cyan">{{ $program['titleHighlight'] }}</span>

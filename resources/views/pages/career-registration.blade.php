@@ -1,15 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Career Transformation Program - Student Registration | KtsTechAi')
+@section('title', 'Career Transformation - Student Registration | KtsTechAi')
 
 @section('content')
     <section class="kts-reg-banner">
         <div class="kts-container kts-reg-banner-inner">
             <div class="kts-reg-banner-copy">
-                <div class="kts-hero-kicker">
-                    <span class="kts-accent-slash" aria-hidden="true"></span>
-                    <span>CAREER TRANSFORMATION PROGRAM</span>
-                </div>
                 <h1 class="kts-photo-hero-title">
                     Career Transformation &ndash;<br>
                     <span class="text-lime">Student Registration.</span>

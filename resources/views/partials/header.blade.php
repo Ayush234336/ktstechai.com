@@ -19,7 +19,7 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>
             </svg>
-            <span>Greater Noida West - 201301</span>
+            <span>Greater Noida West, UP - 201301</span>
         </span>
     </div>
 </div>
@@ -49,7 +49,7 @@
                         aria-expanded="false"
                         aria-controls="campusMegaMenu"
                     >
-                        <span>Campus Training</span>
+                        <span>Professional & Campus Training</span>
                         <svg class="kts-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <polyline points="6 9 12 15 18 9"/>
                         </svg>

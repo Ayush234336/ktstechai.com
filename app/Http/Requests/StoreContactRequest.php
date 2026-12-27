@@ -17,7 +17,7 @@ class StoreContactRequest extends FormRequest
      */
     public const ENQUIRY_TYPES = [
         'Training Program Enquiry',
-        'Career Transformation Program',
+        'Career Transformation',
         'Campus Training / Live Projects',
         'Corporate Training',
         'Software & IT Services',

@@ -37,7 +37,7 @@ class PageController extends Controller
             'program' => [
                 'slug' => 'ai-data-science',
                 'pageTitle' => 'AI-Powered Data Science | KtsTechAi',
-                'badge' => 'Career Transformation Program',
+                'badge' => null,
                 'titleMain' => 'AI-Powered',
                 'titleHighlight' => 'Data Science',
                 'subtitle' => 'Learn Data Science with AI & Generative AI to build in-demand, real-world solutions.',
@@ -84,7 +84,7 @@ class PageController extends Controller
             'program' => [
                 'slug' => 'full-stack-development',
                 'pageTitle' => 'Full Stack Development | KtsTechAi',
-                'badge' => 'Career Transformation Program',
+                'badge' => null,
                 'titleMain' => 'Full Stack',
                 'titleHighlight' => 'Development',
                 'subtitle' => 'Become a job-ready Full Stack Developer with industry-relevant skills, hands-on projects and real-world experience.',
@@ -128,7 +128,7 @@ class PageController extends Controller
             'program' => [
                 'slug' => 'ai-powered-software-testing',
                 'pageTitle' => 'AI-Powered Software Testing | KtsTechAi',
-                'badge' => 'Career Transformation Program',
+                'badge' => null,
                 'titleMain' => 'AI-Powered',
                 'titleHighlight' => 'Software Testing',
                 'subtitle' => 'Build in-demand testing skills with Automation, AI and modern testing tools to become a job-ready QA professional.',
@@ -173,7 +173,7 @@ class PageController extends Controller
             'program' => [
                 'slug' => 'ai-powered-devops-cloud',
                 'pageTitle' => 'AI-Powered DevOps & Cloud Engineering | KtsTechAi',
-                'badge' => 'CAREER TRANSFORMATION PROGRAM',
+                'badge' => null,
                 'titleMain' => 'AI-Powered',
                 'titleHighlight' => 'DevOps & Cloud Engineering',
                 'titleBreak' => true,
@@ -238,7 +238,7 @@ class PageController extends Controller
             'program' => [
                 'slug' => 'ai-powered-python-automation',
                 'pageTitle' => 'AI-Powered Python & Intelligent Automation | KtsTechAi',
-                'badge' => 'CAREER TRANSFORMATION PROGRAM',
+                'badge' => null,
                 'titleMain' => 'AI-Powered Python &',
                 'titleHighlight' => 'Intelligent Automation',
                 'subtitle' => 'Master Python, build intelligent applications and automate real-world workflows with AI.',
