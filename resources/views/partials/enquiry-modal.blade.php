@@ -135,6 +135,14 @@
                             <option value="AI-Powered Software Testing">AI-Powered Software Testing</option>
                             <option value="AI-Powered DevOps &amp; Cloud Engineering">AI-Powered DevOps &amp; Cloud Engineering</option>
                             <option value="AI-Powered Python &amp; Intelligent Automation">AI-Powered Python &amp; Intelligent Automation</option>
+                            <option value="AI-Powered Cyber Security">AI-Powered Cyber Security</option>
+                            <option value="AI Security &amp; LLM Protection">AI Security &amp; LLM Protection</option>
+                            <option value="AI-Enabled Java Full Stack Development">AI-Enabled Java Full Stack Development</option>
+                            <option value="Generative AI &amp; AI Application Development">Generative AI &amp; AI Application Development</option>
+                            <option value="AI-Powered Software Testing &amp; Automation">AI-Powered Software Testing &amp; Automation</option>
+                            <option value="Python for AI &amp; Machine Learning">Python for AI &amp; Machine Learning</option>
+                            <option value="Coding &amp; Placement Readiness">Coding &amp; Placement Readiness</option>
+                            <option value="Faculty Tech Transformation Program">Faculty Tech Transformation Program</option>
                             <option value="Six Months Live Projects">Six Months Live Projects</option>
                             <option value="PHP &amp; Laravel Development">PHP &amp; Laravel Development</option>
                             <option value="Other IT Trainings">Other IT Trainings</option>

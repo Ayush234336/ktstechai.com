@@ -47,6 +47,8 @@
                         'AI-Powered Software Testing',
                         'AI-Powered DevOps & Cloud Engineering',
                         'AI-Powered Python & Intelligent Automation',
+                        'AI-Powered Cyber Security',
+                        'AI Security & LLM Protection',
                         'Other IT Trainings',
                     ];
                     $qualifications = [

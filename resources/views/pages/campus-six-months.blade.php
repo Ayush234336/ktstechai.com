@@ -131,8 +131,8 @@
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg>
                                 </span>
                                 <select id="campus_program" name="program" class="kts-input kts-select" required>
-                                    @foreach (['Six Month Live Projects', 'AI & GEN AI Campus Training', 'Full Stack Campus Training', 'AI-Powered Testing Campus Training'] as $prog)
-                                        <option value="{{ $prog }}" @selected(old('program', 'Six Month Live Projects') === $prog)>{{ $prog }}</option>
+                                    @foreach (['Six Month Live Projects', 'AI-Enabled Java Full Stack Development', 'AI-Enabled Python Full Stack Development', 'AI & GEN AI Campus Training', 'Full Stack Campus Training', 'AI-Powered Testing Campus Training'] as $prog)
+                                        <option value="{{ $prog }}" @selected(old('program', request('program', 'Six Month Live Projects')) === $prog)>{{ $prog }}</option>
                                     @endforeach
                                 </select>
                             </div>

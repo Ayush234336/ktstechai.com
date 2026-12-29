@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\CampusProposal;
 use App\Models\ContactMessage;
 use App\Models\Enquiry;
+use App\Models\ProjectConsultation;
 use App\Models\StudentRegistration;
 use App\Services\CaptchaService;
 use App\Services\PhpMailerService;
@@ -28,11 +29,19 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
             '/contact',
             '/career-transformation',
             '/campus-training/six-months-live-projects',
+            '/campus-training/ai-enabled-java-full-stack',
+            '/campus-training/generative-ai-development',
+            '/campus-training/ai-software-testing-automation',
+            '/campus-training/python-ai-machine-learning',
+            '/campus-training/coding-placement-readiness',
+            '/campus-training/faculty-tech-transformation',
             '/programs/ai-data-science',
             '/programs/full-stack-development',
             '/programs/ai-powered-software-testing',
             '/programs/ai-powered-devops-cloud',
             '/programs/ai-powered-python-automation',
+            '/programs/ai-powered-cyber-security',
+            '/programs/ai-security-llm-protection',
             '/programs/other-it-trainings',
             '/privacy-policy',
             '/terms-and-conditions',
@@ -58,26 +67,38 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $response = $this->get('/about');
 
         $response->assertStatus(200);
-        $response->assertSee('WHO WE ARE', false);
+        $response->assertSee('About KtsTechAi', false);
         $response->assertSee('Builds Skills.', false);
-        $response->assertSee('Move Business Forward.', false);
+        $response->assertSee('Solutions That Move Business Forward.', false);
         $response->assertSee('Our Story', false);
         $response->assertSee('What Sets Us Apart', false);
         $response->assertSee('Our Learning &amp; Technology Focus', false);
+        $response->assertSee('AI &amp; Generative AI', false);
+        $response->assertSee('Data Science', false);
+        $response->assertSee('Full Stack Development', false);
+        $response->assertSee('AI-Powered Software Testing', false);
+        $response->assertSee('Digital Solutions', false);
+        $response->assertSee('AI-Powered DevOps &amp; Cloud Engineering', false);
         $response->assertSee('Our Approach', false);
-        $response->assertSee('Talk to Our Team', false);
+        $response->assertSee('kts-approach-chevron-badge', false);
 
         $servicesResponse = $this->get('/services');
         $servicesResponse->assertStatus(200);
         $servicesResponse->assertSee('kts-services-hero', false);
+        $servicesResponse->assertSee('data-open-consultation', false);
+        $servicesResponse->assertSee('id="consultationModal"', false);
+        $servicesResponse->assertSee('Project Consultation', false);
         $servicesResponse->assertSee('OUR SERVICES', false);
         $servicesResponse->assertSee('Software Services', false);
 
         $trainingsResponse = $this->get('/trainings');
         $trainingsResponse->assertStatus(200);
-        $trainingsResponse->assertSee('kts-campus-page-hero', false);
-        $trainingsResponse->assertSee('CAMPUS TRAINING', false);
-        $trainingsResponse->assertSee('Career Programs.', false);
+        $trainingsResponse->assertSee('kts-trainings-landing-hero', false);
+        $trainingsResponse->assertSee('Campus Training Programs', false);
+        $trainingsResponse->assertSee('Six-Month Industry-Oriented Live Project Program | Internship', false);
+        $trainingsResponse->assertSee('Skill Development', false);
+        $trainingsResponse->assertSee('Generative AI &amp; AI Application Development', false);
+        $trainingsResponse->assertSee('Faculty Tech Transformation Program', false);
 
         $contactHeroRes = $this->get('/contact');
         $contactHeroRes->assertStatus(200);
@@ -105,7 +126,12 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $response->assertSee('Technology Training &amp; Digital Solutions', false);
         $response->assertSee('<span class="text-lime">Future-Ready Career</span>', false);
         $response->assertSee('Career Transformation', false);
-        $response->assertSee('Six Months Live Project', false);
+        $response->assertSee('Professional Training', false);
+        $response->assertSee('Campus / College Training Program', false);
+        $response->assertSee('AI Powered Cyber Security', false);
+        $response->assertSee('AI-Enabled Java Full Stack Development', false);
+        $response->assertSee('AI-Enabled Python Full Stack Development', false);
+        $response->assertSee('Coding &amp; Placement Readiness', false);
         $response->assertSee('Let&rsquo;s Talk About Your Career Goals', false);
         $response->assertSee('id="modal_email"', false);
         $response->assertSee('id="modal_qualification"', false);
@@ -116,6 +142,21 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $response->assertSee('/programs/ai-powered-devops-cloud', false);
         $response->assertSee('AI-Powered Python &amp; Intelligent Automation', false);
         $response->assertSee('/programs/ai-powered-python-automation', false);
+        $response->assertSee('AI Security &amp; LLM Protection', false);
+        $response->assertSee('/programs/ai-security-llm-protection', false);
+        $response->assertSee('AI-Powered Cybersecurity', false);
+        $response->assertSee('images/cards/01_AI_Data_Science.webp', false);
+        $response->assertSee('images/cards/01_Custom_Software_Development.webp', false);
+        $response->assertSee('images/cards/04_Digital_Marketing.webp', false);
+        $response->assertSee('Custom Software Development', false);
+        $response->assertSee('Mobile App Development', false);
+        $response->assertSee('Cloud &amp; DevOps Solutions', false);
+        $response->assertSee('Digital Marketing', false);
+
+        $aiSecurityRes = $this->get('/programs/ai-security-llm-protection');
+        $aiSecurityRes->assertStatus(200);
+        $aiSecurityRes->assertSee('LLM Protection', false);
+        $aiSecurityRes->assertSee('OWASP LLM Top 10', false);
 
         $devopsRes = $this->get('/programs/ai-powered-devops-cloud');
         $devopsRes->assertStatus(200);
@@ -132,6 +173,42 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $pythonRes->assertSee('1. Python Programming Fundamentals', false);
         $pythonRes->assertSee('7. RAG, AI Agents &amp; Intelligent Workflows', false);
         $pythonRes->assertSee('Ready to Build with Python &amp; AI?', false);
+
+        $cyberRes = $this->get('/programs/ai-powered-cyber-security');
+        $cyberRes->assertStatus(200);
+        $cyberRes->assertSee('kts-prog-hero-cyber', false);
+        $cyberRes->assertSee('Cyber Security', false);
+
+        $javaCampusRes = $this->get('/campus-training/ai-enabled-java-full-stack');
+        $javaCampusRes->assertStatus(200);
+        $javaCampusRes->assertSee('kts-skill-hero-java', false);
+        $javaCampusRes->assertSee('Six-Month Learning Roadmap', false);
+        $javaCampusRes->assertSee('Program Completion Certificate', false);
+
+        $genAiRes = $this->get('/campus-training/generative-ai-development');
+        $genAiRes->assertStatus(200);
+        $genAiRes->assertSee('kts-skill-hero-genai', false);
+        $genAiRes->assertSee('2-Week Learning Plan', false);
+
+        $testingCampusRes = $this->get('/campus-training/ai-software-testing-automation');
+        $testingCampusRes->assertStatus(200);
+        $testingCampusRes->assertSee('kts-skill-hero-testing', false);
+        $testingCampusRes->assertSee('Test Automation with Playwright', false);
+
+        $pythonMlRes = $this->get('/campus-training/python-ai-machine-learning');
+        $pythonMlRes->assertStatus(200);
+        $pythonMlRes->assertSee('kts-skill-hero-python-ml', false);
+        $pythonMlRes->assertSee('Python for AI &amp;', false);
+
+        $codingRes = $this->get('/campus-training/coding-placement-readiness');
+        $codingRes->assertStatus(200);
+        $codingRes->assertSee('kts-skill-hero-coding', false);
+        $codingRes->assertSee('Data Structures &amp; Algorithms', false);
+
+        $facultyRes = $this->get('/campus-training/faculty-tech-transformation');
+        $facultyRes->assertStatus(200);
+        $facultyRes->assertSee('kts-skill-hero-faculty', false);
+        $facultyRes->assertSee('Tech Transformation Program', false);
     }
 
     public function test_inline_form_pages_disable_auto_enquiry_modal(): void
@@ -858,5 +935,60 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
             'captcha' => $code4,
             'website' => '',
         ])->assertRedirect();
+    }
+
+    public function test_consultation_modal_submission_requires_captcha_saves_record_and_invokes_mailer(): void
+    {
+        $mockMailer = Mockery::mock(PhpMailerService::class);
+        $mockMailer->shouldReceive('sendConsultationNotification')->once()->andReturn(true);
+        $this->app->instance(PhpMailerService::class, $mockMailer);
+
+        $captchaService = app(CaptchaService::class);
+        $session = $this->app['session']->driver();
+        $code1 = $captchaService->generate($session);
+
+        // Wrong captcha returns 422 JSON with refresh flag
+        $badRes = $this->withSession($session->all())->postJson('/consultations', [
+            'full_name' => 'Vikram Sharma',
+            'email' => 'vikram@company.com',
+            'mobile' => '9876543210',
+            'organization' => 'Acme Tech Pvt Ltd',
+            'project_type' => 'Custom Software & Web App Development',
+            'project_details' => 'We need an internal Laravel workflow automation portal.',
+            'estimated_timeline' => '1 - 2 Months',
+            'budget_range' => 'INR 1,00,000 - 3,00,000',
+            'captcha' => $code1 === 'WRONG' ? 'OTHER' : 'WRONG',
+            'website' => '',
+        ]);
+
+        $badRes->assertStatus(422)->assertJson(['refresh_captcha' => true]);
+        $this->assertDatabaseCount('project_consultations', 0);
+
+        // Valid captcha stores record cleanly while ignoring mass-assignment tampering
+        $code2 = $captchaService->generate($session);
+        $okRes = $this->withSession($session->all())->postJson('/consultations', [
+            'full_name' => 'Vikram Sharma',
+            'email' => 'Vikram@Company.com',
+            'mobile' => '98765-43210',
+            'organization' => 'Acme Tech Pvt Ltd',
+            'project_type' => 'Custom Software & Web App Development',
+            'project_details' => 'We need an internal Laravel workflow automation portal.',
+            'estimated_timeline' => '1 - 2 Months',
+            'budget_range' => 'INR 1,00,000 - 3,00,000',
+            'status' => 'approved',
+            'captcha' => $code2,
+            'website' => '',
+        ]);
+
+        $okRes->assertStatus(201)->assertJson(['status' => 'ok']);
+        $saved = ProjectConsultation::query()->firstOrFail();
+        $this->assertSame('Vikram Sharma', $saved->full_name);
+        $this->assertSame('vikram@company.com', $saved->email);
+        $this->assertSame('9876543210', $saved->mobile);
+        $this->assertSame('Acme Tech Pvt Ltd', $saved->organization);
+        $this->assertSame('Custom Software & Web App Development', $saved->project_type);
+        $this->assertSame('1 - 2 Months', $saved->estimated_timeline);
+        $this->assertSame('INR 1,00,000 - 3,00,000', $saved->budget_range);
+        $this->assertSame('new', $saved->status);
     }
 }

@@ -295,6 +295,132 @@ class PageController extends Controller
         ]);
     }
 
+    public function cyberSecurity(): View
+    {
+        return view('pages.program-detail', [
+            'program' => [
+                'slug' => 'ai-powered-cyber-security',
+                'pageTitle' => 'AI-Powered Cyber Security | KtsTechAi',
+                'badge' => null,
+                'titleMain' => 'AI-Powered',
+                'titleHighlight' => 'Cyber Security',
+                'subtitle' => 'Master modern cyber defense, network security, ethical hacking, SIEM monitoring and AI-driven threat detection.',
+                'chips' => [],
+                'heroActions' => true,
+                'heroStyle' => 'cyber',
+                'stripItems' => [
+                    ['label' => 'Industry-Relevant Curriculum', 'icon' => 'cap'],
+                    ['label' => 'Hands-on Security Labs', 'icon' => 'laptop'],
+                    ['label' => 'Expert Mentorship', 'icon' => 'users'],
+                    ['label' => 'AI Threat Defense', 'icon' => 'ai'],
+                    ['label' => 'Career Guidance', 'icon' => 'briefcase'],
+                ],
+                'overview' => 'A practical, hands-on cyber security program combining core networking, Linux security, ethical hacking, web application penetration testing, cloud security and AI-assisted SOC threat analysis.',
+                'objectives' => [
+                    'Build a strong foundation in networking, Linux, and security principles.',
+                    'Identify, analyze and remediate OWASP Top 10 web vulnerabilities.',
+                    'Perform vulnerability assessment and penetration testing safely.',
+                    'Monitor logs, detect incidents and automate triage using SIEM & AI tools.',
+                    'Apply cloud and DevSecOps security controls in real projects.',
+                ],
+                'curriculumLayout' => '4-3',
+                'curriculumSubtitle' => 'A structured, lab-driven curriculum designed to prepare you for high-demand Cyber Security and SOC roles.',
+                'modules' => [
+                    ['num' => '', 'title' => 'Cyber Security & Networking', 'desc' => 'OSI/TCP-IP, firewalls, VPNs, DNS security, cryptography & defense-in-depth.', 'tone' => 'sky', 'icon' => 'devops-linux'],
+                    ['num' => '', 'title' => 'Linux & System Hardening', 'desc' => 'Linux permissions, shell scripting, access controls and server hardening.', 'tone' => 'cream', 'icon' => 'cubes'],
+                    ['num' => '', 'title' => 'Ethical Hacking & VAPT', 'desc' => 'Reconnaissance, scanning, enumeration, exploitation concepts & reporting.', 'tone' => 'lavender', 'icon' => 'automation'],
+                    ['num' => '', 'title' => 'Web & API Security (OWASP)', 'desc' => 'SQLi, XSS, CSRF, broken authentication & API security testing.', 'tone' => 'rose', 'icon' => 'api-cloud'],
+                    ['num' => '', 'title' => 'SOC Operations & SIEM', 'desc' => 'Log management, threat hunting, incident response and alert triage.', 'tone' => 'mint', 'icon' => 'aiops'],
+                    ['num' => '', 'title' => 'Cloud & DevSecOps Security', 'desc' => 'IAM, AWS/Azure security posture, container scanning and secure pipelines.', 'tone' => 'sky', 'icon' => 'aws-azure'],
+                    ['num' => '', 'title' => 'AI in Cyber Security', 'desc' => 'Using AI assistants for threat intelligence, phishing detection and automation.', 'tone' => 'lavender', 'icon' => 'ai-chip'],
+                ],
+                'projectsSubtitle' => 'Apply defensive and offensive security skills across realistic lab environments.',
+                'projects' => [
+                    ['title' => 'Web Vulnerability Assessment', 'desc' => 'Audit a web application against OWASP Top 10 risks and document remediation fixes.', 'icon' => 'shield'],
+                    ['title' => 'SOC Threat Monitoring Lab', 'desc' => 'Analyze simulated attack logs, correlate alerts and prepare an incident response report.', 'icon' => 'chart'],
+                    ['title' => 'AI-Assisted Security Triage', 'desc' => 'Automate log summarization and IOC extraction using Python and LLM workflows.', 'icon' => 'ai'],
+                ],
+                'careersSubtitle' => 'Prepare for fast-growing security analyst, VAPT and SOC engineering roles.',
+                'careers' => [
+                    ['title' => 'SOC Analyst', 'icon' => 'shield'],
+                    ['title' => 'Cyber Security Analyst', 'icon' => 'search'],
+                    ['title' => 'Junior Penetration Tester', 'icon' => 'code'],
+                    ['title' => 'Security Operations Engineer', 'icon' => 'gear'],
+                    ['title' => 'Cloud Security Associate', 'icon' => 'cloud'],
+                    ['title' => 'DevSecOps Engineer', 'icon' => 'layers'],
+                ],
+                'ctaBanner' => [
+                    'title' => 'Ready to Launch Your Cyber Security Career?',
+                    'desc' => 'Join the AI-Powered Cyber Security program and gain practical security skills, lab experience and interview readiness.',
+                    'buttonText' => 'Register for Career Transformation',
+                ],
+            ],
+        ]);
+    }
+
+    public function aiSecurity(): View
+    {
+        return view('pages.program-detail', [
+            'program' => [
+                'slug' => 'ai-security-llm-protection',
+                'pageTitle' => 'AI Security & LLM Protection | KtsTechAi',
+                'badge' => null,
+                'titleMain' => 'AI Security &',
+                'titleHighlight' => 'LLM Protection',
+                'subtitle' => 'Master Generative AI security, prompt injection defense, OWASP LLM Top 10, guardrails and enterprise AI governance.',
+                'chips' => [],
+                'heroActions' => true,
+                'heroStyle' => 'cyber',
+                'stripItems' => [
+                    ['label' => 'OWASP LLM Top 10', 'icon' => 'cap'],
+                    ['label' => 'Hands-on AI Security Labs', 'icon' => 'laptop'],
+                    ['label' => 'Expert Mentorship', 'icon' => 'users'],
+                    ['label' => 'Red Teaming & Guardrails', 'icon' => 'ai'],
+                    ['label' => 'Career Guidance', 'icon' => 'briefcase'],
+                ],
+                'overview' => 'A specialized, hands-on program focused on securing Large Language Models (LLMs), RAG pipelines and agentic AI applications. Learn to identify prompt injection risks, implement guardrails, protect sensitive data and build compliant AI systems.',
+                'objectives' => [
+                    'Understand modern AI & LLM attack surfaces and OWASP LLM Top 10 risks.',
+                    'Defend against prompt injection, jailbreaks and indirect data poisoning.',
+                    'Secure RAG architectures with PII masking, RBAC and vector access control.',
+                    'Design deterministic & model-based guardrails for enterprise AI workflows.',
+                    'Conduct structured AI red teaming and security evaluation audits.',
+                ],
+                'curriculumLayout' => '4-3',
+                'curriculumSubtitle' => 'A practical, hands-on curriculum for securing LLMs, RAG systems and production AI applications.',
+                'modules' => [
+                    ['num' => '', 'title' => 'AI & LLM Security Fundamentals', 'desc' => 'LLM threat landscape, OWASP Top 10 for LLM applications & agent risks.', 'tone' => 'sky', 'icon' => 'ai-chip'],
+                    ['num' => '', 'title' => 'Prompt Injection & Jailbreak Defense', 'desc' => 'Direct & indirect prompt injection, isolation patterns & input/output defense.', 'tone' => 'cream', 'icon' => 'automation'],
+                    ['num' => '', 'title' => 'RAG & Data Privacy Security', 'desc' => 'PII redaction, embedding security, multi-tenant ACLs & leakage prevention.', 'tone' => 'mint', 'icon' => 'rag'],
+                    ['num' => '', 'title' => 'Guardrails & Policy Enforcement', 'desc' => 'Safety filters, topic boundaries, structured outputs & policy engines.', 'tone' => 'lavender', 'icon' => 'devops-linux'],
+                    ['num' => '', 'title' => 'AI Red Teaming & Evaluation', 'desc' => 'Automated adversarial probing, vulnerability scoring & security testing.', 'tone' => 'rose', 'icon' => 'api-cloud'],
+                    ['num' => '', 'title' => 'Model Supply Chain & API Security', 'desc' => 'Securing model endpoints, key management, rate limits & third-party weights.', 'tone' => 'sky', 'icon' => 'aws-azure'],
+                    ['num' => '', 'title' => 'AI Governance & Compliance', 'desc' => 'Audit trails, NIST AI RMF principles, logging and enterprise compliance.', 'tone' => 'mint', 'icon' => 'aiops'],
+                ],
+                'projectsSubtitle' => 'Build practical defensive guardrails and red-teaming workflows for real GenAI systems.',
+                'projects' => [
+                    ['title' => 'LLM Prompt Guardrail Firewall', 'desc' => 'Build an input/output guardrail layer to detect prompt injection and block sensitive PII leakage.', 'icon' => 'ai'],
+                    ['title' => 'Secure Enterprise RAG Assistant', 'desc' => 'Implement document-level permissions and sanitized retrieval in a multi-role AI assistant.', 'icon' => 'doc-ai'],
+                    ['title' => 'AI Red-Teaming Audit Suite', 'desc' => 'Test an LLM API against OWASP LLM Top 10 probes and produce a security scorecard.', 'icon' => 'chart'],
+                ],
+                'careersSubtitle' => 'Prepare for emerging AI security, GenAI engineering and cloud security roles.',
+                'careers' => [
+                    ['title' => 'AI Security Engineer', 'icon' => 'shield'],
+                    ['title' => 'LLM Application Security Engineer', 'icon' => 'ai'],
+                    ['title' => 'AI Red Team Specialist', 'icon' => 'search'],
+                    ['title' => 'DevSecOps Engineer (AI)', 'icon' => 'gear'],
+                    ['title' => 'Cloud & AI Governance Analyst', 'icon' => 'cloud'],
+                    ['title' => 'GenAI Security Architect', 'icon' => 'code'],
+                ],
+                'ctaBanner' => [
+                    'title' => 'Ready to Secure Next-Gen AI Systems?',
+                    'desc' => 'Join the AI Security & LLM Protection program and learn to protect enterprise GenAI and LLM deployments.',
+                    'buttonText' => 'Register for Career Transformation',
+                ],
+            ],
+        ]);
+    }
+
     public function otherIt(): View
     {
         return view('pages.other-it-trainings');

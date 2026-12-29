@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\CampusProposal;
 use App\Models\ContactMessage;
 use App\Models\Enquiry;
+use App\Models\ProjectConsultation;
 use App\Models\StudentRegistration;
 use Illuminate\Support\Facades\Log;
 use PHPMailer\PHPMailer\Exception as PHPMailerException;
@@ -302,6 +303,37 @@ class PhpMailerService
             replyToEmail: $proposal->email,
             replyToName: $proposal->full_name,
             context: ['type' => 'campus_proposal', 'record_id' => $proposal->id],
+        );
+    }
+
+    /**
+     * Send notification email for a Project Consultation modal request.
+     */
+    public function sendConsultationNotification(ProjectConsultation $consultation): bool
+    {
+        $rows = [
+            'Submission Type' => 'Project Consultation Request',
+            'Consultation ID' => '#'.$consultation->id,
+            'Full Name' => $consultation->full_name,
+            'Email Address' => $consultation->email,
+            'Phone Number' => $consultation->mobile,
+            'Organization / Company' => $consultation->organization,
+            'Project Type / Area of Interest' => $consultation->project_type,
+            'Estimated Timeline' => $consultation->estimated_timeline ?: 'Not specified',
+            'Budget Range' => $consultation->budget_range ?: 'Not specified',
+            'Project Details / Requirements' => $consultation->project_details,
+            'Submitted At' => $consultation->created_at?->format('d M Y, h:i A') ?? now()->format('d M Y, h:i A'),
+            'IP Address' => $consultation->ip_address ?? '-',
+        ];
+
+        return $this->sendSubmissionEmail(
+            subject: 'New Project Consultation | '.$consultation->project_type.' | '.$consultation->full_name,
+            heading: 'New Project Consultation Request',
+            intro: 'A visitor has requested a project consultation from the Services page:',
+            rows: $rows,
+            replyToEmail: $consultation->email,
+            replyToName: $consultation->full_name,
+            context: ['type' => 'project_consultation', 'record_id' => $consultation->id],
         );
     }
 

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CampusTrainingController;
 use App\Http\Controllers\CaptchaController;
+use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\PageController;
@@ -20,10 +21,18 @@ Route::get('/programs/full-stack-development', [PageController::class, 'fullStac
 Route::get('/programs/ai-powered-software-testing', [PageController::class, 'aiTesting'])->name('programs.ai-testing');
 Route::get('/programs/ai-powered-devops-cloud', [PageController::class, 'devopsCloud'])->name('programs.devops-cloud');
 Route::get('/programs/ai-powered-python-automation', [PageController::class, 'pythonAutomation'])->name('programs.python-automation');
+Route::get('/programs/ai-powered-cyber-security', [PageController::class, 'cyberSecurity'])->name('programs.cyber-security');
+Route::get('/programs/ai-security-llm-protection', [PageController::class, 'aiSecurity'])->name('programs.ai-security');
 Route::get('/programs/other-it-trainings', [PageController::class, 'otherIt'])->name('programs.other-it');
 
-// Campus Training -> Six Month Live Projects
+// Campus / College Training Program Pages & Live Project Proposal
 Route::get('/campus-training/six-months-live-projects', [CampusTrainingController::class, 'sixMonths'])->name('campus.six-months');
+Route::get('/campus-training/ai-enabled-java-full-stack', [CampusTrainingController::class, 'javaFullStack'])->name('campus.java-full-stack');
+Route::get('/campus-training/generative-ai-development', [CampusTrainingController::class, 'generativeAi'])->name('campus.generative-ai');
+Route::get('/campus-training/ai-software-testing-automation', [CampusTrainingController::class, 'testingAutomation'])->name('campus.testing-automation');
+Route::get('/campus-training/python-ai-machine-learning', [CampusTrainingController::class, 'pythonMl'])->name('campus.python-ml');
+Route::get('/campus-training/coding-placement-readiness', [CampusTrainingController::class, 'codingPlacement'])->name('campus.coding-placement');
+Route::get('/campus-training/faculty-tech-transformation', [CampusTrainingController::class, 'facultyTransformation'])->name('campus.faculty-transformation');
 Route::post('/campus-training/proposal', [CampusTrainingController::class, 'storeProposal'])
     ->middleware('throttle:enquiry')
     ->name('campus.proposal.store');
@@ -57,3 +66,7 @@ Route::post('/enquiries', [EnquiryController::class, 'store'])
 Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:enquiry')
     ->name('contact.store');
+
+Route::post('/consultations', [ConsultationController::class, 'store'])
+    ->middleware('throttle:enquiry')
+    ->name('consultations.store');

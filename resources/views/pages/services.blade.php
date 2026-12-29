@@ -70,9 +70,11 @@
                     <p>
                         Discuss your technical roadmap with our engineering team and get an actionable delivery plan.
                     </p>
-                    <button type="button" class="kts-btn-cta-white" data-open-enquiry>Request Consultation &rarr;</button>
+                    <button type="button" class="kts-btn-cta-white" data-open-consultation>Request Consultation &rarr;</button>
                 </article>
             </div>
         </div>
     </section>
+
+    @include('partials.consultation-modal')
 @endsection

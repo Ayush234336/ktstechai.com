@@ -14,6 +14,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalCaptchaInput = document.getElementById('modal_captcha');
     const modalCaptchaImg = document.getElementById('modalCaptchaImg');
 
+    const consultModal = document.getElementById('consultationModal');
+    const consultCloseBtn = document.getElementById('closeConsultationModal');
+    const consultForm = document.getElementById('consultationForm');
+    const consultAlert = document.getElementById('consultationFormAlert');
+    const consultSubmitBtn = document.getElementById('consultationSubmitBtn');
+    const consultSubmitText = document.getElementById('consultationSubmitText');
+    const consultCaptchaInput = document.getElementById('consultation_captcha');
+    const consultCaptchaImg = document.getElementById('consultationCaptchaImg');
+
     const photoInput = document.getElementById('reg_photo');
     const photoPreview = document.getElementById('regPhotoPreview');
     const photoPlaceholder = document.getElementById('regPhotoPlaceholder');
@@ -51,6 +60,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         primaryNav.querySelectorAll('a').forEach((link) => {
             link.addEventListener('click', () => {
+                if (link === campusMenuBtn && window.innerWidth <= 920) {
+                    return;
+                }
                 primaryNav.classList.remove('is-open');
                 mobileToggle.setAttribute('aria-expanded', 'false');
                 if (campusDropdown && campusMenuBtn) {
@@ -61,12 +73,82 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Campus Training Mega Dropdown
-    if (campusDropdown && campusMenuBtn) {
-        campusMenuBtn.addEventListener('click', (event) => {
+    // Professional & Campus Training Mega Dropdown (hover opens on desktop; clicking link opens landing page)
+    const megaTabBtns = Array.from(document.querySelectorAll('[data-mega-tab]'));
+    const megaPanels = Array.from(document.querySelectorAll('[data-mega-panel]'));
+
+    function activateMegaTab(targetTab) {
+        if (!targetTab) return;
+        megaTabBtns.forEach((tabBtn) => {
+            const isActive = tabBtn.getAttribute('data-mega-tab') === targetTab;
+            tabBtn.classList.toggle('is-active', isActive);
+            tabBtn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        });
+        megaPanels.forEach((panel) => {
+            const isActive = panel.getAttribute('data-mega-panel') === targetTab;
+            panel.classList.toggle('is-active', isActive);
+        });
+    }
+
+    megaTabBtns.forEach((tabBtn) => {
+        const target = tabBtn.getAttribute('data-mega-tab');
+        tabBtn.addEventListener('click', (event) => {
+            event.preventDefault();
             event.stopPropagation();
-            const isOpen = campusDropdown.classList.toggle('is-open');
-            campusMenuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            activateMegaTab(target);
+        });
+        tabBtn.addEventListener('mouseenter', () => {
+            if (window.innerWidth > 920) {
+                activateMegaTab(target);
+            }
+        });
+    });
+
+    if (campusDropdown && campusMenuBtn) {
+        let megaHoverCloseTimer = null;
+
+        const openDesktopMegaMenu = () => {
+            if (megaHoverCloseTimer !== null) {
+                clearTimeout(megaHoverCloseTimer);
+                megaHoverCloseTimer = null;
+            }
+            campusDropdown.classList.add('is-open');
+            campusMenuBtn.setAttribute('aria-expanded', 'true');
+        };
+
+        const scheduleCloseDesktopMegaMenu = () => {
+            if (megaHoverCloseTimer !== null) {
+                clearTimeout(megaHoverCloseTimer);
+            }
+            megaHoverCloseTimer = setTimeout(() => {
+                campusDropdown.classList.remove('is-open');
+                campusMenuBtn.setAttribute('aria-expanded', 'false');
+                megaHoverCloseTimer = null;
+            }, 240);
+        };
+
+        campusDropdown.addEventListener('mouseenter', () => {
+            if (window.innerWidth > 920) {
+                openDesktopMegaMenu();
+            }
+        });
+
+        campusDropdown.addEventListener('mouseleave', () => {
+            if (window.innerWidth > 920) {
+                scheduleCloseDesktopMegaMenu();
+            }
+        });
+
+        campusMenuBtn.addEventListener('click', (event) => {
+            if (window.innerWidth <= 920) {
+                const currentlyOpen = campusDropdown.classList.contains('is-open');
+                if (!currentlyOpen) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    campusDropdown.classList.add('is-open');
+                    campusMenuBtn.setAttribute('aria-expanded', 'true');
+                }
+            }
         });
 
         document.addEventListener('click', (event) => {
@@ -90,6 +172,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (img === modalCaptchaImg && modal && !modal.classList.contains('is-open')) {
                 return;
             }
+            if (img === consultCaptchaImg && consultModal && !consultModal.classList.contains('is-open')) {
+                return;
+            }
             img.src = url;
         });
     }
@@ -104,18 +189,58 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function showAlert(type, message) {
-        if (!modalAlert) return;
-        modalAlert.className = `kts-form-alert is-visible ${
+    function showBoxAlert(alertEl, type, message) {
+        if (!alertEl) return;
+        alertEl.className = `kts-form-alert is-visible ${
             type === 'success' ? 'kts-form-alert-success' : 'kts-form-alert-error'
         }`;
-        modalAlert.textContent = message;
+        alertEl.textContent = message;
+    }
+
+    function hideBoxAlert(alertEl) {
+        if (!alertEl) return;
+        alertEl.className = 'kts-form-alert';
+        alertEl.textContent = '';
+    }
+
+    function showAlert(type, message) {
+        showBoxAlert(modalAlert, type, message);
     }
 
     function hideAlert() {
-        if (!modalAlert) return;
-        modalAlert.className = 'kts-form-alert';
-        modalAlert.textContent = '';
+        hideBoxAlert(modalAlert);
+    }
+
+    function openConsultationModal() {
+        if (!consultModal) return;
+
+        if (!consultModal.classList.contains('is-open')) {
+            lastFocusedElement = document.activeElement;
+        }
+
+        hideBoxAlert(consultAlert);
+        clearFormErrors(consultForm);
+        refreshAllCaptchas(consultCaptchaImg);
+
+        consultModal.classList.add('is-open');
+        consultModal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('kts-modal-open');
+
+        const firstField = document.getElementById('consultation_full_name');
+        if (firstField) {
+            setTimeout(() => firstField.focus(), 60);
+        }
+    }
+
+    function closeConsultationModal() {
+        if (!consultModal || !consultModal.classList.contains('is-open')) return;
+        consultModal.classList.remove('is-open');
+        consultModal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('kts-modal-open');
+
+        if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+            lastFocusedElement.focus();
+        }
     }
 
     function openEnquiryModal(prefillCourse) {
@@ -168,8 +293,17 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // Bind project consultation modal triggers (Services -> Customer Engagement)
+    document.querySelectorAll('[data-open-consultation]').forEach((btn) => {
+        btn.addEventListener('click', openConsultationModal);
+    });
+
     if (closeBtn) {
         closeBtn.addEventListener('click', closeEnquiryModal);
+    }
+
+    if (consultCloseBtn) {
+        consultCloseBtn.addEventListener('click', closeConsultationModal);
     }
 
     if (modal) {
@@ -180,8 +314,19 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    if (consultModal) {
+        consultModal.addEventListener('click', (event) => {
+            if (event.target === consultModal) {
+                closeConsultationModal();
+            }
+        });
+    }
+
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
+            if (consultModal && consultModal.classList.contains('is-open')) {
+                closeConsultationModal();
+            }
             if (modal && modal.classList.contains('is-open')) {
                 closeEnquiryModal();
             }
@@ -387,7 +532,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document
-        .querySelectorAll('.kts-reg-card form, .kts-contact-form-card form, .kts-campus-form-card form')
+        .querySelectorAll('.kts-reg-card form, .kts-contact-form-card form, .kts-campus-form-card form, .kts-modal-form-panel form')
         .forEach((formEl) => {
             formEl.querySelectorAll('input, select, textarea').forEach((control) => {
                 control.addEventListener('input', () => clearFieldErrorState(control));
@@ -463,22 +608,34 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // AJAX submission for the popup Enquiry Form
-    if (modalForm) {
-        modalForm.addEventListener('submit', async (event) => {
+    // Shared AJAX submission handler for popup modals (#modalEnquiryForm & #consultationForm)
+    function bindAjaxModalForm({
+        form,
+        alertEl,
+        submitBtn,
+        submitTextEl,
+        defaultSubmitText,
+        captchaImg,
+        captchaInput,
+        defaultSuccessMessage,
+        defaultErrorMessage,
+    }) {
+        if (!form) return;
+
+        form.addEventListener('submit', async (event) => {
             event.preventDefault();
-            hideAlert();
-            clearFormErrors(modalForm);
+            hideBoxAlert(alertEl);
+            clearFormErrors(form);
 
             const csrfMeta = document.querySelector('meta[name="csrf-token"]');
             const csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
-            const formData = new FormData(modalForm);
+            const formData = new FormData(form);
 
-            if (modalSubmitBtn) modalSubmitBtn.disabled = true;
-            if (modalSubmitText) modalSubmitText.textContent = 'Submitting...';
+            if (submitBtn) submitBtn.disabled = true;
+            if (submitTextEl) submitTextEl.textContent = 'Submitting...';
 
             try {
-                const response = await fetch(modalForm.action, {
+                const response = await fetch(form.action, {
                     method: 'POST',
                     headers: {
                         'Accept': 'application/json',
@@ -493,16 +650,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 const payload = contentType.includes('application/json') ? await response.json() : {};
 
                 if (response.ok) {
-                    showAlert('success', payload.message || 'Thank you! Your enquiry has been submitted.');
-                    modalForm.reset();
-                    refreshAllCaptchas(modalCaptchaImg);
+                    showBoxAlert(alertEl, 'success', payload.message || defaultSuccessMessage);
+                    form.reset();
+                    refreshAllCaptchas(captchaImg);
                     return;
                 }
 
                 if (response.status === 422 && payload.errors) {
                     Object.entries(payload.errors).forEach(([field, messages]) => {
-                        const errorSpan = modalForm.querySelector(`[data-error-for="${field}"]`);
-                        const inputEl = modalForm.querySelector(`[name="${field}"]`);
+                        const errorSpan = form.querySelector(`[data-error-for="${field}"]`);
+                        const inputEl = form.querySelector(`[name="${field}"]`);
                         if (errorSpan && Array.isArray(messages) && messages.length > 0) {
                             errorSpan.textContent = messages[0];
                         }
@@ -512,31 +669,55 @@ document.addEventListener('DOMContentLoaded', () => {
                     });
 
                     if (payload.refresh_captcha) {
-                        refreshAllCaptchas(modalCaptchaImg);
-                        if (modalCaptchaInput) modalCaptchaInput.value = '';
+                        refreshAllCaptchas(captchaImg);
+                        if (captchaInput) captchaInput.value = '';
                     }
                     return;
                 }
 
                 if (response.status === 419) {
-                    showAlert('error', 'Your security session expired. Please refresh the page and submit again.');
+                    showBoxAlert(alertEl, 'error', 'Your security session expired. Please refresh the page and submit again.');
                     return;
                 }
 
                 if (response.status === 429) {
-                    showAlert('error', 'Too many submissions detected. Please wait a minute and try again.');
+                    showBoxAlert(alertEl, 'error', 'Too many submissions detected. Please wait a minute and try again.');
                     return;
                 }
 
-                showAlert('error', payload.message || 'Unable to submit enquiry right now. Please try again.');
+                showBoxAlert(alertEl, 'error', payload.message || defaultErrorMessage);
             } catch (_error) {
-                showAlert('error', 'Network error while submitting your enquiry. Please check your connection and try again.');
+                showBoxAlert(alertEl, 'error', 'Network error while submitting your request. Please check your connection and try again.');
             } finally {
-                if (modalSubmitBtn) modalSubmitBtn.disabled = false;
-                if (modalSubmitText) modalSubmitText.textContent = 'Submit Enquiry';
+                if (submitBtn) submitBtn.disabled = false;
+                if (submitTextEl) submitTextEl.textContent = defaultSubmitText;
             }
         });
     }
+
+    bindAjaxModalForm({
+        form: modalForm,
+        alertEl: modalAlert,
+        submitBtn: modalSubmitBtn,
+        submitTextEl: modalSubmitText,
+        defaultSubmitText: 'Submit Enquiry',
+        captchaImg: modalCaptchaImg,
+        captchaInput: modalCaptchaInput,
+        defaultSuccessMessage: 'Thank you! Your enquiry has been submitted.',
+        defaultErrorMessage: 'Unable to submit enquiry right now. Please try again.',
+    });
+
+    bindAjaxModalForm({
+        form: consultForm,
+        alertEl: consultAlert,
+        submitBtn: consultSubmitBtn,
+        submitTextEl: consultSubmitText,
+        defaultSubmitText: 'Request Consultation',
+        captchaImg: consultCaptchaImg,
+        captchaInput: consultCaptchaInput,
+        defaultSuccessMessage: 'Thank you! Your project consultation request has been received.',
+        defaultErrorMessage: 'Unable to submit project consultation right now. Please try again.',
+    });
 
     // Auto-open Enquiry Form only ONCE per website visit (3 seconds after landing)
     if (shouldAutoOpen && modal && !hasAutoModalBeenShown()) {
