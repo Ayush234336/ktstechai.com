@@ -145,6 +145,45 @@
             <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12l1.8 1.8L14 10.5"/><line x1="9" y1="17" x2="15" y2="17"/>
         </svg>
         @break
+    @case('excel')
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3" fill="#15803D"/>
+            <path d="M13.5 7h5v10h-5" stroke="#DCFCE7" stroke-width="1.5" opacity="0.65"/>
+            <path d="M7.5 8.5L12.5 15.5M12.5 8.5L7.5 15.5" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round"/>
+        </svg>
+        @break
+    @case('powerbi')
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="4" y="13" width="4" height="8" rx="1" fill="#F59E0B"/>
+            <rect x="10" y="9" width="4" height="12" rx="1" fill="#FBBF24"/>
+            <rect x="16" y="4" width="4" height="17" rx="1" fill="#D97706"/>
+        </svg>
+        @break
+    @case('ml')
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9.5 4a3.5 3.5 0 0 0-3.5 3.5c0 .4.07.78.2 1.14A3.5 3.5 0 0 0 4 12a3.5 3.5 0 0 0 2 3.16A3.5 3.5 0 0 0 9.5 20h1.5V4H9.5z"/><path d="M14.5 4A3.5 3.5 0 0 1 18 7.5c0 .4-.07.78-.2 1.14A3.5 3.5 0 0 1 20 12a3.5 3.5 0 0 1-2 3.16A3.5 3.5 0 0 1 14.5 20H13V4h1.5z"/>
+        </svg>
+        @break
+    @case('api-box')
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="3" y1="8.5" x2="21" y2="8.5"/><text x="12" y="16" text-anchor="middle" font-size="6.8" font-weight="800" fill="currentColor" stroke="none">API</text>
+        </svg>
+        @break
+    @case('hacker')
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3c-3 0-5 2.4-5 5.6L5.5 14h13L17 8.6C17 5.4 15 3 12 3z"/><rect x="4" y="15" width="16" height="5.5" rx="1.5"/><circle cx="12" cy="17.8" r="0.8" fill="currentColor"/>
+        </svg>
+        @break
+    @case('siem')
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="3" y1="8" x2="21" y2="8"/><line x1="8" y1="16" x2="8" y2="14"/><line x1="12" y1="16" x2="12" y2="11"/><line x1="16" y1="16" x2="16" y2="13"/>
+        </svg>
+        @break
+    @case('certificate')
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="15" height="13" rx="2"/><line x1="7" y1="9" x2="14" y2="9"/><line x1="7" y1="12.5" x2="11.5" y2="12.5"/><circle cx="18" cy="15" r="3"/><path d="M16.8 17.6 16 21l2-1 2 1-.8-3.4"/>
+        </svg>
+        @break
     @case('layers')
     @default
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

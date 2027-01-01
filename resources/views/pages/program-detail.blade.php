@@ -12,9 +12,14 @@
                 @endif
                 <h1 class="kts-prog-title">
                     {{ $program['titleMain'] }}@if (! empty($program['titleBreak']))<br>@endif
-                    <span class="text-cyan">{{ $program['titleHighlight'] }}</span>
+                    <span class="{{ $program['heroHighlightClass'] ?? 'text-cyan' }}">{{ $program['titleHighlight'] }}</span>
                 </h1>
-                <p class="kts-prog-subtitle">{{ $program['subtitle'] }}</p>
+                @if (! empty($program['heroUnderline']))
+                    <div class="kts-hero-lime-rule" aria-hidden="true"></div>
+                @endif
+                <p class="kts-prog-subtitle">
+                    {{ $program['subtitle'] }}@if (! empty($program['subtitleHighlight'])) <strong class="text-lime">{{ $program['subtitleHighlight'] }}</strong>@endif
+                </p>
 
                 @if (! empty($program['heroActions']))
                     <div class="kts-hero-actions">
@@ -26,6 +31,24 @@
                             Enquire Now
                         </button>
                     </div>
+                @elseif (! empty($program['heroChips']))
+                    <div class="kts-hero-pill-row {{ ($program['heroChipsLayout'] ?? 'inline') === 'stacked' ? 'kts-hero-pill-row-stacked' : '' }}">
+                        @foreach ($program['heroChips'] as $chipItem)
+                            <span class="kts-hero-pill-chip {{ ($program['heroChipsLayout'] ?? 'inline') === 'stacked' ? 'kts-hero-pill-stacked' : '' }}">
+                                <span class="kts-hero-pill-icon kts-pill-tone-{{ $chipItem['tone'] ?? 'none' }}" aria-hidden="true">
+                                    @include('partials.kts-program-icon', ['name' => $chipItem['icon']])
+                                </span>
+                                @if (! empty($chipItem['line1']))
+                                    <span class="kts-hero-pill-lines">
+                                        <span>{{ $chipItem['line1'] }}</span>
+                                        <span>{{ $chipItem['line2'] }}</span>
+                                    </span>
+                                @else
+                                    <span>{{ $chipItem['label'] }}</span>
+                                @endif
+                            </span>
+                        @endforeach
+                    </div>
                 @elseif (! empty($program['chips']))
                     <div class="kts-prog-chips">
                         @foreach ($program['chips'] as $chip)
@@ -33,58 +56,76 @@
                         @endforeach
                     </div>
                 @endif
+
+                @if (! empty($program['heroHighlights']))
+                    <div class="kts-hero-in-highlights {{ ! empty($program['heroHighlightDivider']) ? 'kts-hero-in-highlights-lined' : '' }} {{ count($program['heroHighlights']) === 4 ? 'kts-hero-in-hl-4' : 'kts-hero-in-hl-5' }}">
+                        @foreach ($program['heroHighlights'] as $hl)
+                            <div class="kts-hero-hl-item">
+                                <span class="kts-hero-hl-icon" aria-hidden="true">
+                                    @include('partials.kts-program-icon', ['name' => $hl['icon']])
+                                </span>
+                                <span class="kts-hero-hl-label">
+                                    <span>{{ $hl['line1'] }}</span>
+                                    <span>{{ $hl['line2'] }}</span>
+                                </span>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
             </div>
         </div>
     </section>
 
-    <!-- 5-Item Highlights Strip -->
-    @php
-        $stripItems = $program['stripItems'] ?? [
-            ['label' => 'Industry-Relevant Curriculum', 'icon' => 'cap'],
-            ['label' => 'Hands-on Training', 'icon' => 'laptop'],
-            ['label' => 'Expert Mentorship', 'icon' => 'users'],
-            ['label' => 'Real-World Projects', 'icon' => 'medal'],
-            ['label' => '100% Job Assistance', 'icon' => 'trend'],
-        ];
-    @endphp
-    <section class="kts-prog-strip-wrap">
-        <div class="kts-container">
-            <div class="kts-prog-strip">
-                @foreach ($stripItems as $strip)
-                    <div class="kts-prog-strip-item">
-                        <span class="kts-strip-icon" aria-hidden="true">
-                            @switch($strip['icon'])
-                                @case('cap')
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5"/></svg>
-                                    @break
-                                @case('laptop')
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 19h20"/></svg>
-                                    @break
-                                @case('users')
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
-                                    @break
-                                @case('cloud')
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
-                                    @break
-                                @case('briefcase')
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
-                                    @break
-                                @case('ai')
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 1v3m6-3v3M9 20v3m6-3v3M20 9h3m-3 6h3M1 9h3m-3 6h3"/></svg>
-                                    @break
-                                @case('medal')
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
-                                    @break
-                                @default
-                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>
-                            @endswitch
-                        </span>
-                        <span>{{ $strip['label'] }}</span>
-                    </div>
-                @endforeach
+    @if (empty($program['hideFloatingStrip']))
+        <!-- 5-Item Highlights Strip -->
+        @php
+            $stripItems = $program['stripItems'] ?? [
+                ['label' => 'Industry-Relevant Curriculum', 'icon' => 'cap'],
+                ['label' => 'Hands-on Training', 'icon' => 'laptop'],
+                ['label' => 'Expert Mentorship', 'icon' => 'users'],
+                ['label' => 'Real-World Projects', 'icon' => 'medal'],
+                ['label' => '100% Job Assistance', 'icon' => 'trend'],
+            ];
+        @endphp
+        <section class="kts-prog-strip-wrap">
+            <div class="kts-container">
+                <div class="kts-prog-strip">
+                    @foreach ($stripItems as $strip)
+                        <div class="kts-prog-strip-item">
+                            <span class="kts-strip-icon" aria-hidden="true">
+                                @switch($strip['icon'])
+                                    @case('cap')
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5"/></svg>
+                                        @break
+                                    @case('laptop')
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 19h20"/></svg>
+                                        @break
+                                    @case('users')
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+                                        @break
+                                    @case('cloud')
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+                                        @break
+                                    @case('briefcase')
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                                        @break
+                                    @case('ai')
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 1v3m6-3v3M9 20v3m6-3v3M20 9h3m-3 6h3M1 9h3m-3 6h3"/></svg>
+                                        @break
+                                    @case('medal')
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+                                        @break
+                                    @default
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>
+                                @endswitch
+                            </span>
+                            <span>{{ $strip['label'] }}</span>
+                        </div>
+                    @endforeach
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
+    @endif
 
     <!-- Course Overview & Learning Objectives -->
     <section class="kts-section kts-section-tight">
@@ -284,7 +325,7 @@
             @else
                 <div class="kts-prog-cta-row">
                     <a href="{{ route('career.registration', ['program' => $program['titleMain'].' '.$program['titleHighlight']]) }}" class="kts-btn-career">
-                        <span>Register for {{ $program['titleMain'].' '.$program['titleHighlight'] }}</span>
+                        <span>Register for Career Transformation </span>
                         <span aria-hidden="true">&rarr;</span>
                     </a>
                     <button type="button" class="kts-btn-secondary" data-open-enquiry data-course="{{ $program['titleMain'].' '.$program['titleHighlight'] }}">

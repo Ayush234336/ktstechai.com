@@ -153,8 +153,21 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $response->assertSee('Cloud &amp; DevOps Solutions', false);
         $response->assertSee('Digital Marketing', false);
 
+        $dataScienceRes = $this->get('/programs/ai-data-science');
+        $dataScienceRes->assertStatus(200);
+        $dataScienceRes->assertSee('kts-prog-hero-ai-ds', false);
+        $dataScienceRes->assertSee('kts-hero-pill-row', false);
+        $dataScienceRes->assertSee('Industry-Aligned', false);
+
+        $testingRes = $this->get('/programs/ai-powered-software-testing');
+        $testingRes->assertStatus(200);
+        $testingRes->assertSee('kts-prog-hero-testing', false);
+        $testingRes->assertSee('job-ready QA professional.', false);
+        $testingRes->assertSee('Automation', false);
+
         $aiSecurityRes = $this->get('/programs/ai-security-llm-protection');
         $aiSecurityRes->assertStatus(200);
+        $aiSecurityRes->assertSee('kts-prog-hero-ai-security', false);
         $aiSecurityRes->assertSee('LLM Protection', false);
         $aiSecurityRes->assertSee('OWASP LLM Top 10', false);
 
@@ -178,6 +191,8 @@ class WebsiteSecurityAndEnquiryTest extends TestCase
         $cyberRes->assertStatus(200);
         $cyberRes->assertSee('kts-prog-hero-cyber', false);
         $cyberRes->assertSee('Cyber Security', false);
+        $cyberRes->assertSee('Network', false);
+        $cyberRes->assertSee('Hands-on', false);
 
         $javaCampusRes = $this->get('/campus-training/ai-enabled-java-full-stack');
         $javaCampusRes->assertStatus(200);

@@ -314,10 +314,10 @@ textarea {
 .kts-mega-menu {
     display: none;
     position: absolute;
-    top: calc(100% + 2px);
+    top: calc(100% + 10px);
     left: 50%;
     transform: translateX(-34%);
-    width: min(720px, calc(100vw - 32px));
+    width: min(755px, calc(100vw - 32px));
     background: #FFFFFF;
     border: 1px solid #D5E6EA;
     border-radius: 18px;
@@ -326,7 +326,7 @@ textarea {
 }
 
 .kts-mega-menu-wide {
-    width: min(720px, calc(100vw - 32px));
+    width: min(755px, calc(100vw - 32px));
     transform: translateX(-34%);
     overflow: visible;
 }
@@ -334,7 +334,7 @@ textarea {
 .kts-mega-tabbed-grid {
     display: grid;
     grid-template-columns: 218px minmax(0, 1fr);
-    min-height: 290px;
+    min-height: 295px;
     border-radius: 17px;
     overflow: hidden;
 }
@@ -422,8 +422,10 @@ textarea {
 }
 
 .kts-mega-panels {
-    padding: 13px 16px;
+    padding: 15px 18px;
     background: #FFFFFF;
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
 }
 
 .kts-mega-panel {
@@ -437,9 +439,9 @@ textarea {
 .kts-mega-panel-head {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 10px;
     margin-bottom: 11px;
-    font-size: 0.98rem;
+    font-size: 1.04rem;
     font-weight: 800;
     color: var(--kts-teal-900);
 }
@@ -474,10 +476,10 @@ textarea {
 .kts-mega-list-row {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 8px 12px;
+    gap: 11px;
+    padding: 9px 14px;
     color: var(--kts-ink-900);
-    font-size: 0.87rem;
+    font-size: 0.94rem;
     font-weight: 700;
     border-bottom: 1px solid #D9EFEA;
     transition: background-color 0.16s ease, color 0.16s ease;
@@ -488,7 +490,7 @@ textarea {
 }
 
 .kts-mega-list-row:hover {
-    background: #F0FDFA;
+    background: #EDF9F7;
     color: var(--kts-teal-800);
 }
 
@@ -534,10 +536,10 @@ textarea {
     transform: translateX(2px);
 }
 
-/* Compact Vertical Rhythm for Campus / College Training Program Panel */
+/* Compact Vertical Rhythm for Campus / College Training Program Panel (Matches Image 8 crisp font scale) */
 .kts-mega-panel-compact .kts-mega-panel-head {
     margin-bottom: 8px;
-    font-size: 0.94rem;
+    font-size: 1.04rem;
 }
 
 .kts-mega-panel-compact .kts-mega-group-card {
@@ -546,36 +548,36 @@ textarea {
 }
 
 .kts-mega-panel-compact .kts-mega-group-bar {
-    padding: 5px 11px;
-    font-size: 0.81rem;
-    gap: 7px;
+    padding: 6px 13px;
+    font-size: 0.89rem;
+    gap: 8px;
 }
 
 .kts-mega-panel-compact .kts-mega-group-icon svg {
-    width: 17px;
-    height: 17px;
+    width: 18px;
+    height: 18px;
 }
 
 .kts-mega-panel-compact .kts-mega-list-row {
-    padding: 5px 11px;
-    gap: 9px;
-    font-size: 0.84rem;
+    padding: 6.5px 13px;
+    gap: 11px;
+    font-size: 0.94rem;
 }
 
 .kts-mega-panel-compact .kts-mega-row-badge {
-    width: 28px;
-    height: 24px;
-    border-radius: 7px;
+    width: 32px;
+    height: 27px;
+    border-radius: 8px;
 }
 
 .kts-mega-panel-compact .kts-mega-row-badge svg {
-    width: 15px;
-    height: 15px;
+    width: 18px;
+    height: 18px;
 }
 
 .kts-mega-panel-compact .kts-mega-row-title {
-    padding-left: 10px;
-    line-height: 1.2;
+    padding-left: 11px;
+    line-height: 1.24;
 }
 
 .kts-mega-group-card {
@@ -1764,7 +1766,7 @@ textarea {
     background: rgba(3, 44, 50, 0.65);
     backdrop-filter: blur(4px);
     padding: 20px;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     overflow-y: auto;
 }
@@ -1960,7 +1962,7 @@ textarea {
     background-color: #016272;
     background-image:
         linear-gradient(90deg, rgba(1, 98, 114, 0.42) 0%, rgba(1, 98, 114, 0.14) 46%, rgba(1, 98, 114, 0) 60%),
-        url('/images/CareerRagistBanner.jpg');
+        url('/images/KtsTechAi_Clean_Banner_New.webp');
     background-size: cover;
     background-position: right center;
     padding: 46px 0 74px;
@@ -2556,26 +2558,51 @@ textarea {
    ========================================================================== */
 
 .kts-prog-hero {
-    background-color: #033E45;
+    --kts-hero-solid: #02475D;
+    --kts-hero-rgb: 2, 71, 93;
+    --kts-hero-img: url('/images/Data_Banner.webp');
+    min-height: 335px;
+    display: flex;
+    align-items: center;
+    background-color: var(--kts-hero-solid);
     background-image:
-        linear-gradient(90deg, rgba(3, 62, 69, 0.93) 0%, rgba(4, 76, 84, 0.75) 48%, rgba(4, 76, 84, 0.14) 76%),
-        url('/images/HomePage_Banner.jpg');
-    background-size: cover;
+        linear-gradient(
+            90deg,
+            rgba(var(--kts-hero-rgb), 1) 0%,
+            rgba(var(--kts-hero-rgb), 1) max(0px, calc(100% - 990px)),
+            rgba(var(--kts-hero-rgb), 0.55) max(26%, calc(100% - 820px)),
+            rgba(var(--kts-hero-rgb), 0) max(42%, calc(100% - 620px))
+        ),
+        var(--kts-hero-img);
+    background-size: auto 100%;
     background-position: right center;
-    padding: 38px 0 48px;
+    background-repeat: no-repeat;
+    padding: 34px 0 46px;
     color: #FFFFFF;
 }
 
+.kts-prog-hero-ai-ds {
+    --kts-hero-solid: #023F55;
+    --kts-hero-rgb: 2, 63, 85;
+    --kts-hero-img: url('/images/ai-data-science-banner.webp');
+    padding: 26px 0;
+}
+
+.kts-prog-hero-testing {
+    --kts-hero-solid: #023F5C;
+    --kts-hero-rgb: 2, 63, 92;
+    --kts-hero-img: url('/images/ai-testing-banner.webp');
+    padding: 28px 0 38px;
+}
+
 .kts-prog-hero-devops {
-    background-color: #024F5A;
-    background-image:
-        linear-gradient(90deg, rgba(2, 74, 86, 0.56) 0%, rgba(2, 79, 90, 0.24) 44%, rgba(2, 79, 90, 0) 60%),
-        url('/images/DevOpsPage_Banner.jpg');
-    padding: 44px 0 60px;
+    --kts-hero-solid: #024A58;
+    --kts-hero-rgb: 2, 74, 88;
+    --kts-hero-img: url('/images/DevOpsPage_Banner.jpg');
 }
 
 .kts-prog-hero-devops .kts-prog-hero-inner {
-    max-width: 500px;
+    max-width: 520px;
 }
 
 .kts-prog-hero-devops .kts-prog-title {
@@ -2583,11 +2610,166 @@ textarea {
 }
 
 .kts-prog-hero-python {
-    background-color: #024F5A;
-    background-image:
-        linear-gradient(90deg, rgba(2, 74, 86, 0.56) 0%, rgba(2, 79, 90, 0.24) 44%, rgba(2, 79, 90, 0) 60%),
-        url('/images/PythonPage_Banner.jpg');
-    padding: 44px 0 60px;
+    --kts-hero-solid: #024A58;
+    --kts-hero-rgb: 2, 74, 88;
+    --kts-hero-img: url('/images/PythonPage_Banner.jpg');
+}
+
+.kts-prog-hero-ai-ds .kts-prog-hero-inner,
+.kts-prog-hero-testing .kts-prog-hero-inner,
+.kts-prog-hero-cyber .kts-prog-hero-inner {
+    max-width: 720px;
+}
+
+.kts-prog-hero-ai-ds .kts-prog-subtitle,
+.kts-prog-hero-testing .kts-prog-subtitle,
+.kts-prog-hero-cyber .kts-prog-subtitle {
+    max-width: 650px;
+    font-size: 0.94rem;
+    line-height: 1.48;
+}
+
+.kts-prog-hero-ai-ds .kts-prog-title,
+.kts-prog-hero-cyber .kts-prog-title {
+    font-size: clamp(1.85rem, 2.85vw, 2.42rem);
+    margin-bottom: 6px;
+}
+
+.kts-prog-hero-testing .kts-prog-title {
+    font-size: clamp(1.8rem, 2.75vw, 2.34rem);
+    margin-bottom: 6px;
+}
+
+.kts-hero-lime-rule {
+    width: 56px;
+    height: 4px;
+    border-radius: 999px;
+    background: #84EC3E;
+    margin: 2px 0 9px;
+}
+
+.kts-hero-pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.kts-hero-pill-row-stacked {
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.kts-hero-pill-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: var(--kts-ink-900);
+    font-size: 0.82rem;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(2, 40, 50, 0.22);
+    white-space: nowrap;
+}
+
+.kts-hero-pill-stacked {
+    padding: 6px 13px;
+}
+
+.kts-hero-pill-lines {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.12;
+    font-size: 0.77rem;
+    font-weight: 800;
+    text-align: left;
+}
+
+.kts-hero-pill-icon {
+    width: 19px;
+    height: 19px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.kts-hero-pill-stacked .kts-hero-pill-icon {
+    width: 24px;
+    height: 24px;
+}
+
+.kts-hero-pill-icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.kts-pill-tone-none { color: inherit; }
+.kts-pill-tone-sky { color: #0284C7; }
+.kts-pill-tone-green { color: #16A34A; }
+.kts-pill-tone-lime { color: #22C55E; }
+.kts-pill-tone-purple { color: #7C3AED; }
+
+.kts-hero-in-highlights {
+    display: flex;
+    align-items: flex-start;
+    margin-top: 14px;
+    max-width: 670px;
+}
+
+.kts-hero-in-hl-4 {
+    max-width: 590px;
+}
+
+.kts-hero-in-highlights-lined {
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+    padding-top: 11px;
+}
+
+.kts-hero-hl-item {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0 10px;
+    border-right: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.kts-hero-hl-item:first-child {
+    padding-left: 0;
+}
+
+.kts-hero-hl-item:last-child {
+    border-right: none;
+    padding-right: 0;
+}
+
+.kts-hero-hl-icon {
+    width: 24px;
+    height: 24px;
+    color: #84EC3E;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 5px;
+}
+
+.kts-hero-hl-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.kts-hero-hl-label {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.77rem;
+    font-weight: 700;
+    line-height: 1.22;
+    color: #F1F5F9;
 }
 
 .kts-prog-hero .kts-hero-actions {
@@ -2798,67 +2980,67 @@ textarea {
 }
 
 .kts-prog-hero-cyber {
-    background-color: #024F5A;
+    --kts-hero-solid: #023D5A;
+    --kts-hero-rgb: 2, 61, 90;
+    --kts-hero-img: url('/images/ai-cyber-security-banner.webp');
     background-image:
-        linear-gradient(90deg, rgba(2, 74, 86, 0.88) 0%, rgba(2, 79, 90, 0.68) 46%, rgba(2, 79, 90, 0.18) 76%),
-        url('/images/HomePage_Banner.jpg');
-    padding: 44px 0 60px;
+        linear-gradient(
+            90deg,
+            rgba(2, 61, 90, 1) 0%,
+            rgba(2, 61, 90, 1) max(0px, calc(100% - 1180px)),
+            rgba(2, 61, 90, 0.55) max(28%, calc(100% - 860px)),
+            rgba(2, 61, 90, 0) max(44%, calc(100% - 620px))
+        ),
+        var(--kts-hero-img);
+    padding: 26px 0;
+}
+
+.kts-prog-hero-ai-security {
+    --kts-hero-solid: #024959;
+    --kts-hero-rgb: 2, 73, 89;
+    --kts-hero-img: url('/images/HomePage_Banner.jpg');
 }
 
 .kts-trainings-landing-hero {
-    background-color: #023F58;
-    background-image:
-        linear-gradient(90deg, rgba(2, 60, 88, 0.56) 0%, rgba(2, 64, 90, 0.22) 44%, rgba(2, 64, 90, 0) 62%),
-        url('/images/trainings-landing-banner.webp');
-    padding: 44px 0 58px;
+    --kts-hero-solid: #023E66;
+    --kts-hero-rgb: 2, 62, 102;
+    --kts-hero-img: url('/images/trainings-landing-banner.webp');
 }
 
 .kts-skill-hero-java {
-    background-color: #024F5A;
-    background-image:
-        linear-gradient(90deg, rgba(2, 68, 79, 0.86) 0%, rgba(2, 74, 86, 0.52) 46%, rgba(2, 79, 90, 0) 64%),
-        url('/images/HomePage_Banner.jpg');
-    padding: 44px 0 56px;
+    --kts-hero-solid: #024959;
+    --kts-hero-rgb: 2, 73, 89;
+    --kts-hero-img: url('/images/HomePage_Banner.jpg');
 }
 
 .kts-skill-hero-genai {
-    background-color: #034966;
-    background-image:
-        linear-gradient(90deg, rgba(2, 64, 92, 0.56) 0%, rgba(2, 68, 94, 0.24) 46%, rgba(2, 68, 94, 0) 62%),
-        url('/images/genai-banner.webp');
-    padding: 44px 0 58px;
+    --kts-hero-solid: #023E66;
+    --kts-hero-rgb: 2, 62, 102;
+    --kts-hero-img: url('/images/genai-banner.webp');
 }
 
 .kts-skill-hero-testing {
-    background-color: #033E68;
-    background-image:
-        linear-gradient(90deg, rgba(2, 54, 94, 0.58) 0%, rgba(2, 62, 98, 0.24) 46%, rgba(2, 62, 98, 0) 62%),
-        url('/images/campus-testing-banner.webp');
-    padding: 44px 0 58px;
+    --kts-hero-solid: #023E66;
+    --kts-hero-rgb: 2, 62, 102;
+    --kts-hero-img: url('/images/campus-testing-banner.webp');
 }
 
 .kts-skill-hero-python-ml {
-    background-color: #03406A;
-    background-image:
-        linear-gradient(90deg, rgba(2, 56, 96, 0.56) 0%, rgba(2, 64, 98, 0.24) 44%, rgba(2, 64, 98, 0) 60%),
-        url('/images/python-ml-banner.webp');
-    padding: 44px 0 58px;
+    --kts-hero-solid: #023E66;
+    --kts-hero-rgb: 2, 62, 102;
+    --kts-hero-img: url('/images/python-ml-banner.webp');
 }
 
 .kts-skill-hero-coding {
-    background-color: #033E68;
-    background-image:
-        linear-gradient(90deg, rgba(2, 54, 94, 0.56) 0%, rgba(2, 62, 98, 0.24) 44%, rgba(2, 62, 98, 0) 60%),
-        url('/images/coding-placement-banner.webp');
-    padding: 44px 0 58px;
+    --kts-hero-solid: #023E66;
+    --kts-hero-rgb: 2, 62, 102;
+    --kts-hero-img: url('/images/coding-placement-banner.webp');
 }
 
 .kts-skill-hero-faculty {
-    background-color: #033E68;
-    background-image:
-        linear-gradient(90deg, rgba(2, 54, 94, 0.56) 0%, rgba(2, 62, 98, 0.24) 44%, rgba(2, 62, 98, 0) 60%),
-        url('/images/faculty-transformation-banner.webp');
-    padding: 44px 0 58px;
+    --kts-hero-solid: #023E66;
+    --kts-hero-rgb: 2, 62, 102;
+    --kts-hero-img: url('/images/faculty-transformation-banner.webp');
 }
 
 .kts-trainings-landing-hero .kts-photo-hero-inner,
@@ -3944,8 +4126,11 @@ textarea {
    ========================================================================== */
 
 .kts-page-hero {
+    min-height: 335px;
+    display: flex;
+    align-items: center;
     background: linear-gradient(125deg, #033E45 0%, #076670 60%, #0B7B85 100%);
-    padding: 44px 0;
+    padding: 36px 0;
     color: #FFFFFF;
 }
 
@@ -3967,44 +4152,52 @@ textarea {
    ========================================================================== */
 
 .kts-photo-hero {
+    --kts-hero-solid: #02525B;
+    --kts-hero-rgb: 2, 82, 91;
+    --kts-hero-img: url('/images/AboutUsPage_Banner.jpg');
     position: relative;
-    background-color: #02525B;
-    background-size: cover;
+    min-height: 335px;
+    display: flex;
+    align-items: center;
+    background-color: var(--kts-hero-solid);
+    background-image:
+        linear-gradient(
+            90deg,
+            rgba(var(--kts-hero-rgb), 1) 0%,
+            rgba(var(--kts-hero-rgb), 1) max(0px, calc(100% - 990px)),
+            rgba(var(--kts-hero-rgb), 0.55) max(26%, calc(100% - 820px)),
+            rgba(var(--kts-hero-rgb), 0) max(42%, calc(100% - 620px))
+        ),
+        var(--kts-hero-img);
+    background-size: auto 100%;
     background-position: right center;
-    padding: 38px 0 46px;
+    background-repeat: no-repeat;
+    padding: 36px 0;
     color: #FFFFFF;
 }
 
 .kts-about-hero {
-    background-color: #02525B;
-    background-image:
-        linear-gradient(90deg, rgba(2, 82, 91, 0.42) 0%, rgba(2, 82, 91, 0.14) 46%, rgba(2, 82, 91, 0) 60%),
-        url('/images/AboutUsPage_Banner.jpg');
-    padding: 40px 0 70px;
+    --kts-hero-solid: #02525B;
+    --kts-hero-rgb: 2, 82, 91;
+    --kts-hero-img: url('/images/AboutUsPage_Banner.jpg');
 }
 
 .kts-services-hero {
-    background-color: #025E6D;
-    background-image:
-        linear-gradient(90deg, rgba(2, 94, 109, 0.42) 0%, rgba(2, 94, 109, 0.14) 46%, rgba(2, 94, 109, 0) 60%),
-        url('/images/ServicePage_Banner.webp?v=3');
-    padding: 46px 0 64px;
+    --kts-hero-solid: #014965;
+    --kts-hero-rgb: 1, 73, 101;
+    --kts-hero-img: url('/images/ServicePage_Banner.webp?v=3');
 }
 
 .kts-campus-page-hero {
-    background-color: #016678;
-    background-image:
-        linear-gradient(90deg, rgba(1, 102, 120, 0.42) 0%, rgba(1, 102, 120, 0.14) 46%, rgba(1, 102, 120, 0) 60%),
-        url('/images/Campus_Training_Page_Banner.jpg');
-    padding: 46px 0 64px;
+    --kts-hero-solid: #016678;
+    --kts-hero-rgb: 1, 102, 120;
+    --kts-hero-img: url('/images/Campus_Training_Page_Banner.jpg');
 }
 
 .kts-contact-hero {
-    background-color: #025357;
-    background-image:
-        linear-gradient(90deg, rgba(2, 83, 87, 0.42) 0%, rgba(2, 83, 87, 0.14) 46%, rgba(2, 83, 87, 0) 60%),
-        url('/images/ContactUsPage_Banner.jpg');
-    padding: 46px 0 64px;
+    --kts-hero-solid: #025357;
+    --kts-hero-rgb: 2, 83, 87;
+    --kts-hero-img: url('/images/ContactUsPage_Banner.jpg');
 }
 
 .kts-photo-hero-inner {
@@ -4309,7 +4502,8 @@ textarea {
 
 /* About Us Page v2 (Split Story Card, 6-Card Learning Focus, 4-Step Approach Flow) */
 .kts-about-hero-v2 {
-    padding: 46px 0 60px;
+    min-height: 335px;
+    padding: 36px 0;
 }
 
 .kts-hero-kicker-plain {
@@ -4983,6 +5177,14 @@ a.kts-contact-info-val:hover {
    Responsive Breakpoints
    ========================================================================== */
 
+@media (max-width: 1280px) {
+    .kts-prog-hero-ai-ds .kts-prog-hero-inner,
+    .kts-prog-hero-testing .kts-prog-hero-inner,
+    .kts-prog-hero-cyber .kts-prog-hero-inner {
+        max-width: 650px;
+    }
+}
+
 @media (max-width: 1120px) {
     .kts-nav {
         justify-content: center;
@@ -5173,37 +5375,32 @@ a.kts-contact-info-val:hover {
         font-size: 0.82rem;
     }
 
-    .kts-hero,
-    .kts-prog-hero {
+    .kts-hero {
         background-image:
             linear-gradient(180deg, rgba(3, 62, 69, 0.92) 0%, rgba(4, 76, 84, 0.86) 65%, rgba(4, 76, 84, 0.74) 100%),
             url('/images/HomePage_Banner.jpg');
         padding: 36px 0 58px;
     }
 
-    .kts-prog-hero-devops {
-        background-image:
-            linear-gradient(180deg, rgba(2, 66, 77, 0.94) 0%, rgba(2, 74, 86, 0.89) 65%, rgba(2, 79, 90, 0.82) 100%),
-            url('/images/DevOpsPage_Banner.jpg');
-    }
-
-    .kts-prog-hero-python {
-        background-image:
-            linear-gradient(180deg, rgba(2, 66, 77, 0.94) 0%, rgba(2, 74, 86, 0.89) 65%, rgba(2, 79, 90, 0.82) 100%),
-            url('/images/PythonPage_Banner.jpg');
-    }
-
-    .kts-trainings-landing-hero,
-    .kts-skill-hero-java,
-    .kts-skill-hero-genai,
-    .kts-skill-hero-testing,
-    .kts-skill-hero-python-ml,
-    .kts-skill-hero-coding,
-    .kts-skill-hero-faculty {
-        background-image:
-            linear-gradient(180deg, rgba(2, 56, 86, 0.94) 0%, rgba(2, 64, 92, 0.88) 65%, rgba(2, 72, 98, 0.80) 100%),
-            url('/images/trainings-landing-banner.webp');
+    .kts-photo-hero,
+    .kts-prog-hero,
+    .kts-page-hero {
+        min-height: 240px;
         padding: 36px 0 48px;
+    }
+
+    .kts-photo-hero,
+    .kts-prog-hero {
+        background-image:
+            linear-gradient(
+                180deg,
+                rgba(var(--kts-hero-rgb, 2, 82, 91), 0.90) 0%,
+                rgba(var(--kts-hero-rgb, 2, 82, 91), 0.78) 65%,
+                rgba(var(--kts-hero-rgb, 2, 82, 91), 0.64) 100%
+            ),
+            var(--kts-hero-img);
+        background-size: cover;
+        background-position: right center;
     }
 
     .kts-bar-sub-text {
@@ -5218,32 +5415,6 @@ a.kts-contact-info-val:hover {
     .kts-modules-grid-4-3 .kts-module-card:nth-child(-n+4),
     .kts-modules-grid-4-3 .kts-module-card:nth-child(n+5) {
         grid-column: span 1;
-    }
-
-    .kts-about-hero {
-        background-image:
-            linear-gradient(180deg, rgba(2, 82, 91, 0.88) 0%, rgba(2, 82, 91, 0.76) 65%, rgba(2, 82, 91, 0.64) 100%),
-            url('/images/AboutUsPage_Banner.jpg');
-        padding: 36px 0 58px;
-    }
-
-    .kts-services-hero {
-        background-image:
-            linear-gradient(180deg, rgba(2, 94, 109, 0.88) 0%, rgba(2, 94, 109, 0.76) 65%, rgba(2, 94, 109, 0.64) 100%),
-            url('/images/ServicePage_Banner.webp?v=3');
-    }
-
-    .kts-campus-page-hero {
-        background-image:
-            linear-gradient(180deg, rgba(1, 102, 120, 0.88) 0%, rgba(1, 102, 120, 0.76) 65%, rgba(1, 102, 120, 0.64) 100%),
-            url('/images/Campus_Training_Page_Banner.jpg?v=3');
-    }
-
-    .kts-contact-hero {
-        background-image:
-            linear-gradient(180deg, rgba(2, 83, 87, 0.88) 0%, rgba(2, 83, 87, 0.76) 65%, rgba(2, 83, 87, 0.64) 100%),
-            url('/images/ContactUsPage_Banner.jpg');
-        padding: 36px 0 44px;
     }
 
     .kts-reg-banner {
@@ -5294,6 +5465,21 @@ a.kts-contact-info-val:hover {
 
     .kts-modal-dialog {
         grid-template-columns: 1fr;
+    }
+
+    .kts-hero-in-highlights {
+        flex-wrap: wrap;
+        gap: 12px 0;
+    }
+
+    .kts-hero-hl-item {
+        flex: 0 0 33.333%;
+        border-right: none;
+        padding: 0 8px;
+    }
+
+    .kts-hero-in-hl-4 .kts-hero-hl-item {
+        flex: 0 0 50%;
     }
 
     .kts-campus-hero-grid,
@@ -5375,6 +5561,10 @@ a.kts-contact-info-val:hover {
 @media (max-width: 640px) {
     .kts-container {
         padding: 0 12px;
+    }
+
+    .kts-hero-hl-item {
+        flex: 0 0 50%;
     }
 
     .kts-topbar {
